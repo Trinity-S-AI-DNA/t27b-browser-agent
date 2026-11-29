@@ -1,0 +1,15 @@
+# dependencies / builds
+node_modules/
+dist/
+build/
+coverage/
+target/
+
+# environment and secrets — never commit values
+.env
+.env.*
+!.env.example
+
+# logs and OS noise
+*.log
+.DS_Store
