@@ -11,9 +11,9 @@ evidence boundaries.
 
 ## Current state
 
-STATUS: M0_COMPLETE
-HEAD: c93c7b6
-NEXT_GATE: M1_REMOTE_PUSH_OWNER_APPROVAL
+STATUS: M2_COMPLETE
+HEAD: see `git log -1`
+NEXT_GATE: owner picks the next M3 spec
 
 M0 is complete:
 

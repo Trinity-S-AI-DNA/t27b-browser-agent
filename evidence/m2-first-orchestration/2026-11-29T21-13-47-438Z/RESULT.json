@@ -1,0 +1,106 @@
+{
+  "task": "browser-open-read",
+  "milestone": "M2",
+  "issue": "T27B_BROWSER_AGENT_M2_FIRST_ORCHESTRATION",
+  "spec": {
+    "id": "BrowserOpenRead",
+    "path": "specs/browser/open-read.t27",
+    "commit": "91b4dcaf904152eb746282aed806aa7c6250e260"
+  },
+  "door": {
+    "path": "specs/browser/open-read.gen.ts",
+    "generated_by": "t27c gen-ts (t27c 0.5.2)",
+    "constants_emitted": 7,
+    "fn_bodies_not_emitted": true
+  },
+  "adapter": {
+    "path": "services/browser-controller/controller.mjs",
+    "role": "t27-plumbing transport only (CDP over loopback)"
+  },
+  "action": {
+    "navigate_url": "http://127.0.0.1:51731/",
+    "title": "t27b M2 open-read fixture",
+    "byte_count": 208,
+    "navigate_ms": 170,
+    "read_ms": 27,
+    "error": null
+  },
+  "checks": {
+    "urlAllowed": true,
+    "markerFound": true,
+    "titleMatches": true,
+    "byteCount": 208,
+    "bodyBytes": 329,
+    "bytesOk": true
+  },
+  "verdict": "PASS",
+  "loopback_only": true,
+  "external_network": "none",
+  "good_time_touched": false,
+  "exit_code": 0,
+  "timestamp_utc": "2026-11-29T21:13:47.441Z",
+  "trace": [
+    {
+      "at": "2026-11-29T21:13:41.400Z",
+      "event": "chrome_bin",
+      "path": "/Users/playra/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+    },
+    {
+      "at": "2026-11-29T21:13:41.438Z",
+      "event": "door_loaded",
+      "not_emitted_len": 0,
+      "max_content_bytes": 65536
+    },
+    {
+      "at": "2026-11-29T21:13:41.521Z",
+      "event": "fixture_up",
+      "url": "http://127.0.0.1:51731/"
+    },
+    {
+      "at": "2026-11-29T21:13:43.581Z",
+      "event": "browser_launched",
+      "cdp": "ws://127.0.0.1:51744/devtools/browser/60513c9e-0adf-4d41-82f0-073eeefa972d"
+    },
+    {
+      "at": "2026-11-29T21:13:47.046Z",
+      "event": "session_attached",
+      "targetId": "987297D09F56DF29DD9B6A89900CAC23"
+    },
+    {
+      "at": "2026-11-29T21:13:47.144Z",
+      "event": "fixture_hit",
+      "method": "GET",
+      "url": "/",
+      "remote": "127.0.0.1"
+    },
+    {
+      "at": "2026-11-29T21:13:47.175Z",
+      "event": "navigated",
+      "url": "http://127.0.0.1:51731/",
+      "frameId": "987297D09F56DF29DD9B6A89900CAC23"
+    },
+    {
+      "at": "2026-11-29T21:13:47.276Z",
+      "event": "fixture_hit",
+      "method": "GET",
+      "url": "/favicon.ico",
+      "remote": "127.0.0.1"
+    },
+    {
+      "at": "2026-11-29T21:13:47.294Z",
+      "event": "read",
+      "title": "t27b M2 open-read fixture",
+      "bytes": 208
+    },
+    {
+      "at": "2026-11-29T21:13:47.436Z",
+      "event": "predicate",
+      "urlAllowed": true,
+      "markerFound": true,
+      "titleMatches": true,
+      "byteCount": 208,
+      "bytesOk": true,
+      "verdict": "PASS"
+    }
+  ]
+}

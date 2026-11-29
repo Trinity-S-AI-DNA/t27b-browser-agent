@@ -17,15 +17,15 @@ wheel at any moment.
 
 ## Status
 
-STATUS: M0_COMPLETE
-NEXT_GATE: M1_REMOTE_PUSH_OWNER_APPROVAL
-HEAD: c93c7b6
+STATUS: M2_COMPLETE
+HEAD: see `git log -1`
+NEXT_GATE: owner picks the next M3 spec
 
 | Milestone | Status | Evidence |
 |---|---|---|
 | M0 extraction audit | COMPLETE | `audit/inventory.json`, `docs/EXTRACTION_AUDIT.md` |
-| M1 remote push | AWAITING_OWNER_APPROVAL | GitHub API returns 404; remote does not exist |
-| M2 first E2E browser task | PLANNED | `docs/M2_PLAN.md` |
+| M1 remote push | COMPLETE | `Trinity-S-AI-DNA/t27b-browser-agent`, private; CI blocked only by GitHub Actions billing (owner side) |
+| M2 first E2E browser task | COMPLETE | `evidence/m2-first-orchestration/2026-11-29T21-13-47-438Z/RESULT.json` (`verdict: PASS`, loopback-only) |
 
 ## M0 audit snapshot
 
