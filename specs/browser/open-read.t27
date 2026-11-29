@@ -1,0 +1,65 @@
+module BrowserOpenRead;
+
+// M2 first end-to-end task: open one page in a real browser and read it back.
+// This spec owns every threshold the browser-controller adapter may use.
+// The adapter is transport-only plumbing ("t27-plumbing"): it carries bytes
+// over CDP on loopback and decides nothing. Change a number here and the
+// generated door changes behavior; nothing in the adapter holds a copy.
+//
+// Scope limits (M2, issue T27B_BROWSER_AGENT_M2_FIRST_ORCHESTRATION):
+// loopback only, no password flows, no guard-by-place pages, no reels
+// publish, no multi-tenant, no external network.
+
+// The URL allowlist: M2 traffic must be plain http against the loopback host.
+const ALLOWED_SCHEME: str = "http";
+const LOOPBACK_HOST: str = "127.0.0.1";
+const LOOPBACK_ONLY: bool = true;
+
+// One navigation (send -> load event) may not take longer than this; one
+// read may not return more than this many UTF-8 bytes. The navigation bound
+// is generous on purpose: a cold first launch of the browser on a laptop can
+// spend seconds on profile initialization before the page even loads.
+const READ_TIMEOUT_MS: u32 = 30000;
+const MAX_CONTENT_BYTES: u32 = 65536;
+
+// The fixture page the task must prove it actually read.
+const FIXTURE_TITLE: str = "t27b M2 open-read fixture";
+const FIXTURE_MARKER: str = "M2-OPEN-READ-OK";
+
+// Success predicate: the task passed only when all three hold. The generated
+// TypeScript door emits the constants above, not function bodies, so the
+// adapter applies this predicate mechanically from the emitted constants and
+// the compiler checks the logic here, with the tests below.
+fn on_comb(url_allowed: bool, marker_found: bool, bytes_ok: bool) -> bool {
+    if (url_allowed == false) { return false; }
+    if (marker_found == false) { return false; }
+    return bytes_ok;
+}
+
+fn within_limit(content_bytes: u32) -> bool {
+    return content_bytes <= MAX_CONTENT_BYTES;
+}
+
+test host_is_loopback {
+    assert LOOPBACK_ONLY == true;
+    assert LOOPBACK_HOST == "127.0.0.1";
+    assert ALLOWED_SCHEME == "http";
+}
+
+test fixture_is_named {
+    assert FIXTURE_MARKER == "M2-OPEN-READ-OK";
+    assert FIXTURE_TITLE == "t27b M2 open-read fixture";
+}
+
+test limits_hold {
+    assert within_limit(0) == true;
+    assert within_limit(MAX_CONTENT_BYTES) == true;
+    assert within_limit(MAX_CONTENT_BYTES + 1) == false;
+}
+
+test predicate_requires_all {
+    assert on_comb(true, true, true) == true;
+    assert on_comb(false, true, true) == false;
+    assert on_comb(true, false, true) == false;
+    assert on_comb(true, true, false) == false;
+}
