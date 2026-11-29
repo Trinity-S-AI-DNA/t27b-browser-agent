@@ -1,8 +1,9 @@
-.PHONY: audit check-specs help
+.PHONY: audit check-specs m2-e2e help
 
 help:
 	@echo "audit       - verify audit artifacts exist and are valid JSON"
 	@echo "check-specs - compile every .t27 spec under specs/"
+	@echo "m2-e2e      - run the M2 first end-to-end browser task (needs a local Chromium; set CHROME_BIN)"
 
 audit:
 	@for f in audit/inventory*.json; do \
@@ -13,4 +14,11 @@ audit:
 check-specs:
 	@for f in $$(find specs -name '*.t27'); do t27c check $$f || exit 1; done
 	@echo "specs ok"
+
+# M2 first end-to-end task (issue T27B_BROWSER_AGENT_M2_FIRST_ORCHESTRATION).
+# Regenerates the door from the spec, so a stale committed door fails loudly.
+m2-e2e: check-specs
+	@t27c test-report specs/browser/open-read.t27 | tail -4
+	@t27c gen-ts specs/browser/open-read.t27 > specs/browser/open-read.gen.ts
+	@node services/browser-controller/run-m2.mjs
 
