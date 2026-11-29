@@ -1,0 +1,2545 @@
+{
+  "meta": {
+    "repo": "t27b-browser-agent",
+    "milestone": "M0",
+    "generated_by": "scripts/merge-audit.mjs",
+    "inputs": [
+      "inventory-browser.json",
+      "inventory-gates.json",
+      "inventory-orchestration.json",
+      "inventory-reels-ui.json"
+    ],
+    "source": {
+      "4383ec94fa5b0e164d1a4c293f2b63398ea0407a": {
+        "repo": "999-multibots-telegraf",
+        "commit": "4383ec94fa5b0e164d1a4c293f2b63398ea0407a",
+        "worktree": "/Users/playra/999-multibots-telegraf/.agents/worktrees/dsh-0d19cabd-a370"
+      }
+    },
+    "classification_legend": {
+      "REUSE": "copy the artifact as-is (source_class: extract)",
+      "ADAPT": "port as a pattern; re-express in .t27 where it carries a rule (source_class: extract with pattern/convention note)",
+      "REWRITE_AS_T27": "write the rule as a .t27 spec first; host code is generated glue (source_class: spec-first)",
+      "DO_NOT_MIGRATE": "stays in the source repo; documented here for the boundary (source_class: reference|drop)"
+    },
+    "note": "loc values were measured with wc -l by the auditors, not estimated. No secret values are present; secrets_touch holds mechanism/env-var NAMES only."
+  },
+  "counts": {
+    "components_raw": 148,
+    "components_merged": 137,
+    "by_classification": {
+      "REUSE": 80,
+      "DO_NOT_MIGRATE": 43,
+      "REWRITE_AS_T27": 10,
+      "ADAPT": 4
+    }
+  },
+  "components": [
+    {
+      "name": "pre-commit-t27-hook",
+      "path": ".husky/pre-commit",
+      "kind": "config",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": 28,
+      "purpose": "Runs lefthook pre-commit chain: secrets check, prettier, eslint, tsc, no-cyrillic, check:player-types. Ensures t27 specs pass verification before commit.",
+      "t27_target": null,
+      "secrets_touch": [
+        "INFISICAL_CLIENT_ID",
+        "INFISICAL_CLIENT_SECRET",
+        "INFISICAL_PROJECT_ID",
+        "INFISICAL_ENVIRONMENT"
+      ],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": ".mcp.json — client-side server config",
+      "path": ".mcp.json",
+      "kind": "mcp-config",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": null,
+      "purpose": "4 servers: inngest-dev (http, Railway /mcp URL), inngest-prod (stdio: npx tsx src/inngest_app/mcp-rest-proxy.ts), vibee-render (http /mcp with header X-Agent-Key: ${VIBEE_AGENT_KEY:-}), reels (stdio: bun run src/reels-mcp/main.ts).",
+      "t27_target": "none",
+      "secrets_touch": [
+        "VIBEE_AGENT_KEY env var name",
+        "INNGEST_SIGNING_KEY env var name",
+        "REELS_RUN_DIR env var name"
+      ],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "ui:agentWorking-atom",
+      "path": "apps/vibee-editor/player/src/atoms/agentWorking.ts",
+      "kind": "atom",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 18,
+      "purpose": "agentWorkingAtom — 'agent is driving' indicator shared by UI.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:language-atom",
+      "path": "apps/vibee-editor/player/src/atoms/language.ts",
+      "kind": "dictionary",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 6336,
+      "purpose": "UI text dictionary; getInitialLanguage returns 'en' unless browser asks Russian; rule: ALL UI text via this dictionary.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:StoryReelPanel",
+      "path": "apps/vibee-editor/player/src/components/Crm/StoryReelPanel.tsx",
+      "kind": "component",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 647,
+      "purpose": "'Reel-story' panel in the CRM client card: launches crm_story_reel for any client with a voice and avatar.",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:MyStoryWidget",
+      "path": "apps/vibee-editor/player/src/components/Story/MyStoryWidget.tsx",
+      "kind": "component",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 225,
+      "purpose": "'My reels' widget: client's own reel page (?start=app_story) via my_story_reel.",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:browserFit-lib",
+      "path": "apps/vibee-editor/player/src/lib/browserFit.ts",
+      "kind": "ui-logic",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 66,
+      "purpose": "askFor/worthRefitting/REFIT_DEBOUNCE_MS — when the browser view refits.",
+      "t27_target": "spec-first (refit thresholds)",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:frameTouch-lib",
+      "path": "apps/vibee-editor/player/src/lib/frameTouch.ts",
+      "kind": "ui-logic",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 0,
+      "purpose": "listenForTouchInside — touch handling inside the browser frame.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:photoActions",
+      "path": "apps/vibee-editor/player/src/lib/photoActions.ts",
+      "kind": "api-client",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 82,
+      "purpose": "Photo pick/upload actions feeding reels (face source).",
+      "t27_target": "player/src/spec/photo-actions.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:remoteBrowser-lib",
+      "path": "apps/vibee-editor/player/src/lib/remoteBrowser.ts",
+      "kind": "api-client",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 771,
+      "purpose": "All browser doors of the mini app: /api/browser/{session,profile,screen,strip,desks,scenarios,sites,type,wheel,decide,choose,cookies} + WebSocket /live/; readBrowserSession, openBrowserSession, absoluteViewUrl, canEmbed, fitBrowserScreen, setBrowserWheel, InputRequestView, PendingApproval, readPendingApproval, isPressedAsk, walkMyAccounts.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:remoteBrowserUi-lib",
+      "path": "apps/vibee-editor/player/src/lib/remoteBrowserUi.ts",
+      "kind": "ui-logic",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 50,
+      "purpose": "Screen decisions as plain functions: BROWSER_BUTTONS {close: keep logins, forget: destroy profile}, tapWipe (wipe takes two taps; first never wipes).",
+      "t27_target": "spec/browser-tab-strip.t27 (spec-first)",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:AgentDashboard-page",
+      "path": "apps/vibee-editor/player/src/pages/AgentDashboard.tsx",
+      "kind": "miniapp-page",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 341,
+      "purpose": "Per-agent dashboard: turns history, checked tools/day (acceptance), skills panel, agent face/avatars, marketplace entry.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:Agents-page",
+      "path": "apps/vibee-editor/player/src/pages/Agents.tsx",
+      "kind": "miniapp-page",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 341,
+      "purpose": "Agent marketplace listing: MARKETPLACE_AGENTS/MARKETPLACE_ECONOMY from packages/vibee-atoms/agent-marketplace, MyAgentPackage, PackageCards, keeper verdict lines.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:Browser-contract-test",
+      "path": "apps/vibee-editor/player/src/pages/Browser.contract.test.ts",
+      "kind": "test",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 181,
+      "purpose": "Contract test: screen decisions pulled into plain functions (no React render lib in deps), close vs forget semantics.",
+      "t27_target": "spec/browser-tab-strip.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:Browser-responsive-test",
+      "path": "apps/vibee-editor/player/src/pages/Browser.responsive.test.ts",
+      "kind": "test",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 169,
+      "purpose": "Responsive test of the Browser screen.",
+      "t27_target": "spec/browser-tab-strip.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:Browser-page",
+      "path": "apps/vibee-editor/player/src/pages/Browser.tsx",
+      "kind": "miniapp-page",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 746,
+      "purpose": "Browser tab: live view of the person's own browser (/live/ stream), tab strip, desks, login import, site rules, person-typing sheet, take-the-wheel; state machine view.state live/else, embedded=canEmbed(viewUrl), classes remote-browser--live remote-browser--tabs; uses dictionary t.* (59 usages, useLanguage at L103).",
+      "t27_target": "spec/browser-tab-strip.t27 + spec/browser-viewer-boot.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:Chat-page",
+      "path": "apps/vibee-editor/player/src/pages/Chat.tsx",
+      "kind": "miniapp-page",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 1387,
+      "purpose": "Agent chat with client widgets (cards in chat), voice mode VoiceDock, queued sends; atoms agentMessagesAtomFor/agentDraftAtomFor, clientWidgetsAtom, widgetContext, sendOrQueue.",
+      "t27_target": "spec/bot-topic-tabs.t27 (layout rules, platform-owned)",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "ui:Crm-page",
+      "path": "apps/vibee-editor/player/src/pages/Crm.tsx",
+      "kind": "miniapp-page",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 1291,
+      "purpose": "CRM shell: level switch/dashboard, crmShows blocks, phone query, auto panel; reel-relevant part is the StoryReelPanel inside the client card.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:kie-image",
+      "path": "apps/vibee-editor/render/kie-image.ts",
+      "kind": "provider-adapter",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 460,
+      "purpose": "editImage (L375): gpt-image-2-5 contract on Kie — the STUDIO redraw and image_edit engine.",
+      "t27_target": "spec/owner-studio.t27",
+      "secrets_touch": [
+        "KIE_AI_API_KEY"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:render-server",
+      "path": "apps/vibee-editor/render/render-server.ts",
+      "kind": "server",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 13555,
+      "purpose": "Remotion render host + Express doors incl. /api/generate/lipsync loopback receiver; reel tools call back into it.",
+      "t27_target": null,
+      "secrets_touch": [
+        "KIE_AI_API_KEY",
+        "RENDER_API_KEY"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "Domain tool groups (crm-*, story-*, course-*, telegram-tools, media-*, social-*, billing-*, blog-*, reddit, linkedin, club-*, engage-desk, …)",
+      "path": "apps/vibee-editor/render/src/agent/ (313 files total, 120,899 lines measured: wc -l over full dir; crm-* group 15,391; test files 27,909)",
+      "kind": "domain-tools",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 15391,
+      "purpose": "Business tools the agent can call (CRM, story reels, courses, Telegram ops, media generation, social posting, billing). Orchestration only needs their registration shape, not their bodies.",
+      "t27_target": "out of orchestration scope; own audit sections per domain",
+      "secrets_touch": [
+        "domain provider key env var names (not enumerated this pass)"
+      ],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "app-tabs-tool.ts, task-thread.ts, thread-bus.ts, hang-up.ts, late-file.ts, voice/* glue",
+      "path": "apps/vibee-editor/render/src/agent/{app-tabs-tool.ts,task-thread.ts,thread-bus.ts,hang-up.ts,late-file.ts}",
+      "kind": "turn-context",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 544,
+      "purpose": "Conversation plumbing around the turn: task threads (247), thread bus (176), hang-up (28), late files (49), app tabs tool (52 → measured in dir dump), tool-args (47), tg-errors (52).",
+      "t27_target": "specs/orchestration/turn-context.t27 (threads, hang-up, late files)",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "dispatch/heartbeat/turn wrappers (in chat.ts, tool-content.ts, tool-charges.ts, tool-refusal.ts, tool-args.ts)",
+      "path": "apps/vibee-editor/render/src/agent/{tool-content.ts,tool-charges.ts,tool-refusal.ts,tool-args.ts}",
+      "kind": "tool-dispatch",
+      "source_class": "spec-first",
+      "classification": "REWRITE_AS_T27",
+      "loc": 242,
+      "purpose": "dispatchToolCall (refuses unknown, DIRECT_CALL_ONLY, denied-with-reason; parses args; countInitDataToolCall accounting), withHeartbeat (yields ждём every 15 s; failure as tool RESULT not throw), toolContentForModel (media never base64 to model), registerChargingTools (dry-run refuses priced tools), tool-refusal (32).",
+      "t27_target": "specs/orchestration/tool-dispatch.t27 + specs/orchestration/tool-heartbeat.t27",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "Test files across agent/",
+      "path": "apps/vibee-editor/render/src/agent/*.test.ts",
+      "kind": "tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 27909,
+      "purpose": "Behavioral pins (send-source, pricing, provider servability, queen-supervisor, …) — their invariants become t27 spec tests.",
+      "t27_target": "spec test vectors migrate into *.t27 test blocks",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "a2a.ts — A2A sibling endpoint",
+      "path": "apps/vibee-editor/render/src/agent/a2a.ts",
+      "kind": "mcp-gateway",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 498,
+      "purpose": "A2A endpoint paired with /mcp (same key revocation hint 'POST /mcp или /a2a'). Contents not fully read this pass.",
+      "t27_target": "none (own-language-first rule: no A2A card without a server; drop unless ported)",
+      "secrets_touch": [
+        "X-Agent-Key (same mechanism)"
+      ],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "agent-stops.ts",
+      "path": "apps/vibee-editor/render/src/agent/agent-stops.ts",
+      "kind": "stop",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 101,
+      "purpose": "stopRequested(pool, telegramId, turnStartedAt): one indexed read per step; unreadable flag means 'no stop' (fail-open read is intentional); only stops turns started before the press.",
+      "t27_target": "specs/orchestration/stop-interrupt.t27",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "impl:billing-shared",
+      "path": "apps/vibee-editor/render/src/agent/billing-shared.ts",
+      "kind": "service",
+      "source_class": "spec-first",
+      "classification": "REWRITE_AS_T27",
+      "loc": 1151,
+      "purpose": "Shared charging/refund ledger logic for tools incl. reel tools.",
+      "t27_target": "billing specs (spec-first)",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "chat-memory.ts",
+      "path": "apps/vibee-editor/render/src/agent/chat-memory.ts",
+      "kind": "memory",
+      "source_class": "spec-first",
+      "classification": "REWRITE_AS_T27",
+      "loc": 992,
+      "purpose": "Per-conversation memory keyed by conversation kind (self vs tab<kind>) matching the bot-chat-order skill. Head not read this pass; classification from name+skill vocabulary — verify keys against spec.",
+      "t27_target": "specs/orchestration/memory-keys.t27",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "chat.ts — the turn engine",
+      "path": "apps/vibee-editor/render/src/agent/chat.ts",
+      "kind": "turn-loop",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 3515,
+      "purpose": "runAgent/runAgentTurn step loop: MAX_STEPS=8, per-step caller-abort check, per-step stopRequested(pool, telegramId, turnStartedAt), streamModel, AgentEvent union (ход/провайдер/размышление/текст/инструмент/ждём/результат/готово code:step_limit/ошибка), step-limit end 'достигнут предел 8 витков', system prompt builders, marker limits.",
+      "t27_target": "specs/orchestration/turn-loop.t27",
+      "secrets_touch": [
+        "model provider env var names via provider chain (names only; not enumerated this pass)"
+      ],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "conversation.ts",
+      "path": "apps/vibee-editor/render/src/agent/conversation.ts",
+      "kind": "turn-context",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 491,
+      "purpose": "History/turn persistence for the agent chat. Header not read this pass; measured size only.",
+      "t27_target": "specs/orchestration/turn-context.t27",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "impl:crm-story-tool",
+      "path": "apps/vibee-editor/render/src/agent/crm-story-tool.ts",
+      "kind": "tool-impl",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 678,
+      "purpose": "crm_story_reel (L104) and my_story_reel (L584) tools; CRM panel and client self-serve entry (t.me/<bot>?start=reel / ?start=app_story).",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:kie-edit-model",
+      "path": "apps/vibee-editor/render/src/agent/kie-edit-model.ts",
+      "kind": "provider-adapter",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 10,
+      "purpose": "Kie edit model id constant (gpt-image-2-5).",
+      "t27_target": "spec/owner-studio.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:lead-voice",
+      "path": "apps/vibee-editor/render/src/agent/lead-voice.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 370,
+      "purpose": "Client voice: clone from voice messages (crm_voice_clone) or real voice notes cut on pauses.",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [
+        "VOICE_CLONE_KEY",
+        "VOICE_CLONE_URL"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:lipsync-voice",
+      "path": "apps/vibee-editor/render/src/agent/lipsync-voice.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 418,
+      "purpose": "Voice prep/upload for lipsync; posts to loopback /api/generate/lipsync.",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [
+        "KIE_AI_API_KEY",
+        "AI_SERVER_URL",
+        "AI_SERVER_API_KEY"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:pricing",
+      "path": "apps/vibee-editor/render/src/agent/pricing.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 369,
+      "purpose": "Reel/tool prices in tokens; KIE_AI_API_KEY present.",
+      "t27_target": "billing specs (spec-first)",
+      "secrets_touch": [
+        "KIE_AI_API_KEY"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "provider.ts / provider-choice.ts / provider-breaker.ts / provider-status.ts",
+      "path": "apps/vibee-editor/render/src/agent/provider.ts (+provider-choice.ts, provider-breaker.ts, provider-status.ts)",
+      "kind": "provider-failover",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 1280,
+      "purpose": "Model provider layer behind streamModel (providerLoop, key rotation while keyWideRefused, RETRY_DROPPED_STREAM=1, ceilings 120s/60s, EMPTY_ANSWER_ERROR, NO_PROVIDER_LEFT fail-closed). provider-breaker.ts (259) breaker state; provider-choice.ts (98); provider-status.ts (54).",
+      "t27_target": "specs/orchestration/provider-failover.t27",
+      "secrets_touch": [
+        "provider API key env var names (rotation key list; names not enumerated this pass)"
+      ],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "impl:reel-analyze",
+      "path": "apps/vibee-editor/render/src/agent/reel-analyze.ts",
+      "kind": "tool-impl",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 351,
+      "purpose": "reel_analyze (L333): parses a foreign reel with ffmpeg + whisper + own vision into a SplitTalkingHead template; decodes file by bytes, not by name.",
+      "t27_target": "spec/split-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "routes.ts — /mcp gateway",
+      "path": "apps/vibee-editor/render/src/agent/routes.ts",
+      "kind": "mcp-gateway",
+      "source_class": "spec-first",
+      "classification": "REWRITE_AS_T27",
+      "loc": 2129,
+      "purpose": "GET /mcp public connection card (405 for Accept: text/event-stream), POST /mcp JSON-RPC 2.0 (initialize, tools/list, tools/call; -32600 envelopes; notifications answered anyway), resolveIdentity order (editorial → chatIdentity → server-key + explicit telegram_id query ^\\d{5,15}$ → X-Agent-Key hash lookup in agent_keys WHERE revoked=FALSE; DB error ⇒ null, fail-closed), game-token Bearer branch scoped to GAME_TOKEN_TOOLS=[whoami, hive_pulse], /a2a sibling endpoint.",
+      "t27_target": "specs/mcp/gateway.t27 + specs/mcp/identity.t27",
+      "secrets_touch": [
+        "X-Agent-Key header (mechanism name only)",
+        "agent_keys.key_hash (column, not value)",
+        "server key env var (hasServerKey; name not read this pass)"
+      ],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "impl:split-reel-tool",
+      "path": "apps/vibee-editor/render/src/agent/split-reel-tool.ts",
+      "kind": "tool-impl",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 684,
+      "purpose": "split_reel tool (L318): builds the split talking-head cut from an analyzed reel.",
+      "t27_target": "spec/split-reel.t27",
+      "secrets_touch": [
+        "KIE_AI_API_KEY"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:story-card",
+      "path": "apps/vibee-editor/render/src/agent/story-card.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 135,
+      "purpose": "Delivery card for the finished reel (tg_send_video gift card).",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:story-reel-templates",
+      "path": "apps/vibee-editor/render/src/agent/story-reel-templates.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 490,
+      "purpose": "Story reel scene/wording templates.",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:story-reel-tool",
+      "path": "apps/vibee-editor/render/src/agent/story-reel-tool.ts",
+      "kind": "tool-impl",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 1598,
+      "purpose": "story_reel tool (L1089): the whole client story reel in ONE call — scenes, voice, lipsync, render, delivery.",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [
+        "KIE_AI_API_KEY"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:story-template",
+      "path": "apps/vibee-editor/render/src/agent/story-template.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 1967,
+      "purpose": "Persistent story reel template store: job table, heartbeat, sweep, who pays.",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:studio-shots",
+      "path": "apps/vibee-editor/render/src/agent/studio-shots.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 107,
+      "purpose": "STUDIO_SHOTS: wide/medium/close shots cut from the source photo itself, no drawn scene; imports spec/crm-story-reel.gen.",
+      "t27_target": "spec/owner-studio.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "t27-tools.ts — t27-mcp mount",
+      "path": "apps/vibee-editor/render/src/agent/t27-tools.ts",
+      "kind": "tool-registry",
+      "source_class": "extract",
+      "classification": "ADAPT",
+      "loc": null,
+      "purpose": "Mounts t27-mcp library tools into TOOLS per admit(name, H_T27)===A_MOUNT; T27_TURN_TOOLS gate for the t27 home; file decides nothing — service.wasm owns the rules.",
+      "t27_target": "specs/t27mcp/service.t27 (already exists as spec of record, gHashTag/t27#10484)",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "tools.ts — the tool registry",
+      "path": "apps/vibee-editor/render/src/agent/tools.ts",
+      "kind": "tool-registry",
+      "source_class": "spec-first",
+      "classification": "REWRITE_AS_T27",
+      "loc": 5062,
+      "purpose": "TOOLS array (line 1473) composed from spread groups (BOT_CREATE_TOOLS, TABS_TOOLS, TELEGRAM_TOOLS, PROJECT_TOOLS, CRM/web/browser, t27-mcp mounts), TOOLS_BY_NAME map (4852), COMPACT_TOOLS=/^(crm_|tg_|soul_|browser_)/ (4914), COMPACT_TOOLS_EXCLUDED, toolsForProvider (4935, compact filter + t27-home T27_TURN_TOOLS gate), toOpenAITools (5022) and toMcpTools (5056) share one schema, DIRECT_CALL_ONLY set (4962: club_cash_month, botfather_main_app, ball_work_push, …), validateTokenPricing (726), countInitDataToolCall.",
+      "t27_target": "specs/orchestration/tool-registry.t27 + specs/orchestration/compact-tools.t27",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration",
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:voice-clone-speak",
+      "path": "apps/vibee-editor/render/src/agent/voice-clone-speak.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 428,
+      "purpose": "Owner's generated voice from his reel (OWNER_VOICE_REF_URL); reels speak generated voice, not cloned.",
+      "t27_target": "spec/split-reel.t27",
+      "secrets_touch": [
+        "OWNER_VOICE_REF_URL"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "web-tools.ts — WEB_TOOLS (browser tools group)",
+      "path": "apps/vibee-editor/render/src/agent/web-tools.ts",
+      "kind": "tool-registry",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 436,
+      "purpose": "WEB_TOOLS array (line 263) — the browser tool definitions mounted into TOOLS; same schema out over /mcp. Detail belongs to the browser extraction area.",
+      "t27_target": "browser area owns specs; orchestration side = specs/orchestration/permission-ask.t27",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "guard_ts",
+      "path": "apps/vibee-editor/render/src/browser/guard.ts",
+      "kind": "rule",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": 234,
+      "purpose": "Enforces place-based guard: human permission within last 5 minutes at specific page/place; governs click, type, input",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "session_management",
+      "path": "apps/vibee-editor/render/src/browser/sessions.ts + /api/browser/session doors (routes.ts 1643)",
+      "kind": "api",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": 315,
+      "purpose": "Manages per-user browser sessions; telegram_id is primary key in browser_sessions table",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "comp:others",
+      "path": "apps/vibee-editor/render/src/compositions/",
+      "kind": "remotion-composition",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 0,
+      "purpose": "PromoReelV2.tsx, PromoReelV3.tsx, RelaunchReel.tsx, TrinityBlogReel.tsx — legacy/one-off promo reels.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "comp:LeelaPlanReel",
+      "path": "apps/vibee-editor/render/src/compositions/LeelaPlanReel.tsx",
+      "kind": "remotion-composition",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 1002,
+      "purpose": "Plan-reel composition (plan card -> reel).",
+      "t27_target": "spec/plan-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "comp:NoirReel",
+      "path": "apps/vibee-editor/render/src/compositions/NoirReel.tsx",
+      "kind": "remotion-composition",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 416,
+      "purpose": "Owner's noir reel composition (brand canon: no captions, inverted-triangle badge).",
+      "t27_target": "owner-noir-reel skill (spec candidate)",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "comp:SplitTalkingHead",
+      "path": "apps/vibee-editor/render/src/compositions/SplitTalkingHead.tsx",
+      "kind": "remotion-composition",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 1314,
+      "purpose": "Split talking-head composition: b-roll top, person below, yellow word on the seam, fixed cut rhythm.",
+      "t27_target": "spec/split-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "comp:StoryReel",
+      "path": "apps/vibee-editor/render/src/compositions/StoryReel.tsx",
+      "kind": "remotion-composition",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 453,
+      "purpose": "StoryReel composition: client story reel frames + CTA drawn in its colour.",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:owner-studio",
+      "path": "apps/vibee-editor/render/src/owner-studio.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 39,
+      "purpose": "STUDIOS array from spec/owner-studio.gen, DEFAULT_STUDIO, studioPrompt(id)=IDENTITY+scene.",
+      "t27_target": "spec/owner-studio.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:reel-chain",
+      "path": "apps/vibee-editor/render/src/reel-chain.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 831,
+      "purpose": "Reel chain orchestration (photo -> frame -> voice -> lipsync -> render).",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [
+        "KIE_AI_API_KEY"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:agent-claims-honest",
+      "path": "apps/vibee-editor/render/src/spec/agent-claims-honest.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 118,
+      "purpose": "Honesty rules for agent claims (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:agent-media-kie",
+      "path": "apps/vibee-editor/render/src/spec/agent-media-kie.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 102,
+      "purpose": "Kie media tool contracts/prices for agent tools (reel-adjacent).",
+      "t27_target": "spec/agent-media-kie.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:agent-neuro-kie",
+      "path": "apps/vibee-editor/render/src/spec/agent-neuro-kie.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 196,
+      "purpose": "Neuro video/photo generation on Kie (reel-adjacent media leg).",
+      "t27_target": "spec/agent-neuro-kie.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:agent-provider-chain",
+      "path": "apps/vibee-editor/render/src/spec/agent-provider-chain.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 439,
+      "purpose": "Provider fallback chain rules (platform agent infra).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:agent-spec-bank",
+      "path": "apps/vibee-editor/render/src/spec/agent-spec-bank.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 129,
+      "purpose": "Spec bank index for agent-hosted specs.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:app-tabs",
+      "path": "apps/vibee-editor/render/src/spec/app-tabs.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 182,
+      "purpose": "Mini app tab structure (which tabs exist, order) — includes the Browser tab.",
+      "t27_target": "spec/app-tabs.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:ball-board",
+      "path": "apps/vibee-editor/render/src/spec/ball-board.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 589,
+      "purpose": "Ball/board game rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:ball-grants",
+      "path": "apps/vibee-editor/render/src/spec/ball-grants.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 160,
+      "purpose": "Ball grants rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:blog-share",
+      "path": "apps/vibee-editor/render/src/spec/blog-share.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 583,
+      "purpose": "Blog share links/OG rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:bot-agent-team",
+      "path": "apps/vibee-editor/render/src/spec/bot-agent-team.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 299,
+      "purpose": "Bot agent team rules (platform); file also referenced by reel grep via trinityAgent service.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:bot-event-tabs",
+      "path": "apps/vibee-editor/render/src/spec/bot-event-tabs.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 84,
+      "purpose": "Bot event tabs rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:bot-office-crm",
+      "path": "apps/vibee-editor/render/src/spec/bot-office-crm.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 146,
+      "purpose": "Bot office CRM rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:bot-topic-tabs",
+      "path": "apps/vibee-editor/render/src/spec/bot-topic-tabs.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 349,
+      "purpose": "Bot topic tabs rules (platform chat layout).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:browser-tab-strip",
+      "path": "apps/vibee-editor/render/src/spec/browser-tab-strip.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 245,
+      "purpose": "Browser tab strip rules for the mini app Browser screen (tab order, strip behavior).",
+      "t27_target": "spec/browser-tab-strip.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:browser-viewer-boot",
+      "path": "apps/vibee-editor/render/src/spec/browser-viewer-boot.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 158,
+      "purpose": "Viewer boot screen rules: fast fall to pictures, give-up timing, language, mute; hosts src/browser/skin.ts BOOT_SCRIPT/LANG_SCRIPT/MUTE_SCRIPT and src/browser/live-proxy.ts viewerLangOf.",
+      "t27_target": "spec/browser-viewer-boot.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:connect-card",
+      "path": "apps/vibee-editor/render/src/spec/connect-card.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 149,
+      "purpose": "Connect card rules (onboarding platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:course-access",
+      "path": "apps/vibee-editor/render/src/spec/course-access.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 317,
+      "purpose": "Course access rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:course-chat",
+      "path": "apps/vibee-editor/render/src/spec/course-chat.t27",
+      "kind": "gen+tests-only-copy",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 0,
+      "purpose": "Generated copy (.gen.ts + .test.ts) present in host WITHOUT a local .t27 — the spec lives in the central bank.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:course-outreach",
+      "path": "apps/vibee-editor/render/src/spec/course-outreach.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 543,
+      "purpose": "Course outreach rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:crm-client-onboard",
+      "path": "apps/vibee-editor/render/src/spec/crm-client-onboard.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 120,
+      "purpose": "CRM client onboarding rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:crm-client-workspace",
+      "path": "apps/vibee-editor/render/src/spec/crm-client-workspace.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 365,
+      "purpose": "CRM client workspace rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:crm-duet",
+      "path": "apps/vibee-editor/render/src/spec/crm-duet.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 577,
+      "purpose": "CRM duet rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:crm-lead-magnet",
+      "path": "apps/vibee-editor/render/src/spec/crm-lead-magnet.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 205,
+      "purpose": "CRM lead magnet rules; story reel is lead magnet #2, so reel-adjacent.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:crm-sellers",
+      "path": "apps/vibee-editor/render/src/spec/crm-sellers.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 137,
+      "purpose": "CRM sellers rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:crm-story-reel",
+      "path": "apps/vibee-editor/render/src/spec/crm-story-reel.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 2113,
+      "purpose": "CRM lead magnet #2: 3 scenes from client's avatar + cloned voice, one line per scene, lip-synced, CTA with 3s pause. Hosts story-template.ts, story-reel-tool.ts (story_reel), story-card.ts, crm-story-tool.ts (crm_story_reel, my_story_reel), lead-voice.ts, render-feed-entry.ts, StoryReel.tsx. Tests crm-story-reel.test.ts (2450 loc).",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:engage-desk",
+      "path": "apps/vibee-editor/render/src/spec/engage-desk.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 508,
+      "purpose": "Engagement desk rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:hive-contributor-keys",
+      "path": "apps/vibee-editor/render/src/spec/hive-contributor-keys.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 138,
+      "purpose": "Hive contributor keys rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:kanban-card-chat",
+      "path": "apps/vibee-editor/render/src/spec/kanban-card-chat.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 762,
+      "purpose": "Kanban card chat rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:mail-push",
+      "path": "apps/vibee-editor/render/src/spec/mail-push.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 270,
+      "purpose": "Mail/push rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:meeting-reminders",
+      "path": "apps/vibee-editor/render/src/spec/meeting-reminders.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 229,
+      "purpose": "Meeting reminders rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:meta-connect",
+      "path": "apps/vibee-editor/render/src/spec/meta-connect.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 238,
+      "purpose": "Meta connect rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:owner-studio",
+      "path": "apps/vibee-editor/render/src/spec/owner-studio.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 75,
+      "purpose": "STUDIO step before a talking reel: one real photo redrawn photorealistically in a ready-made studio (noir, lab, broadcast) on Kie gpt-image-2-5; order STUDIO -> voice -> lipsync; prompts live ONLY here. Tests owner-studio.test.ts (41 loc).",
+      "t27_target": "spec/owner-studio.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:plan-reel",
+      "path": "apps/vibee-editor/render/src/spec/plan-reel.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 262,
+      "purpose": "Content-plan card -> reel in story template: first reel of the plan is a 1-scene trial, course t27 into the plan, lesson at reel end, reel previews in cabinet. Hosts plan-reel.ts, plan-tools.ts (plan_list, plan_course). Tests plan-reel.test.ts (127 loc).",
+      "t27_target": "spec/plan-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:poster-facts-overlay",
+      "path": "apps/vibee-editor/render/src/spec/poster-facts-overlay.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 227,
+      "purpose": "Poster facts overlay rules (media-adjacent).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:queen-growth",
+      "path": "apps/vibee-editor/render/src/spec/queen-growth.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 160,
+      "purpose": "Queen growth rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:reddit-desk",
+      "path": "apps/vibee-editor/render/src/spec/reddit-desk.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 111,
+      "purpose": "Reddit desk rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:social-api",
+      "path": "apps/vibee-editor/render/src/spec/social-api.t27",
+      "kind": "t27-spec+gen+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 151,
+      "purpose": "Social API rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:split-reel",
+      "path": "apps/vibee-editor/render/src/spec/split-reel.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 943,
+      "purpose": "Split talking-head reel: b-roll over talking person, one yellow word at a time on the seam, fixed cut rhythm; measured on reference reel 2026-10-02 (720x1280, 30fps, 14.97s). Hosts split-reel-plan.ts, reel-analyze.ts, split-reel-tool.ts, audio_generate, voice-clone-speak.ts, SplitTalkingHead.tsx. Tests split-reel.test.ts (1554 loc).",
+      "t27_target": "spec/split-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:tri-claim-batch",
+      "path": "apps/vibee-editor/render/src/spec/tri-claim-batch.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 145,
+      "purpose": "Tri claim batch rules (platform).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "spec:tri-wallet-chains",
+      "path": "apps/vibee-editor/render/src/spec/tri-wallet-chains.t27",
+      "kind": "t27-spec+gen+logic+tests",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 377,
+      "purpose": "Wallet chain rules (platform money).",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:split-reel-plan",
+      "path": "apps/vibee-editor/render/src/split-reel-plan.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 635,
+      "purpose": "Segments/props for the Remotion SplitTalkingHead composition.",
+      "t27_target": "spec/split-reel.t27",
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:talking-portrait",
+      "path": "apps/vibee-editor/render/src/talking-portrait.ts",
+      "kind": "service",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 862,
+      "purpose": "Talking portrait leg (face from photo, speaks).",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [
+        "KIE_AI_API_KEY"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "agent_asks_input",
+      "path": "audit/flows#agent-asks-input",
+      "kind": "flow",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Agent encounters password/code field; places cursor; human inputs via /api/browser/type panel",
+      "t27_target": null,
+      "secrets_touch": [
+        "BROWSER_TYPE_ENABLED"
+      ],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "cdp_loopback",
+      "path": "audit/flows#cdp-loopback",
+      "kind": "flow",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "CDP port 9222 loopback inside pod; agent reads cookies/state but acts only within loopback; never published outward",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "cookie_export_flow",
+      "path": "audit/flows#cookie-export",
+      "kind": "flow",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Exports cookies via POST /api/browser/cookies; human-only; sites and counters in response, never values",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "guard_by_place",
+      "path": "audit/flows#guard-by-place",
+      "kind": "flow",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Guard.ts enforces human permission at specific page place; click/type/input require recent permission",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "logins_listing",
+      "path": "audit/flows#logins-listing",
+      "kind": "flow",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Lists logins by network name via browser_logins; only network + state returned, never credential values",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "person_takes_wheel",
+      "path": "audit/flows#person-takes-wheel",
+      "kind": "flow",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Human takes control of the browser; agent steps back; human operates directly; agent monitors",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "session_close_vs_profile_delete",
+      "path": "audit/flows#session-close-vs-profile-delete",
+      "kind": "flow",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Distinguishes DELETE /api/browser/session (kills session, leaves logins) from DELETE /api/browser/profile (wipes profile entirely)",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "MCP_INTEGRATION_REPORT.md / MCP_SETUP_GUIDE.md",
+      "path": "MCP_INTEGRATION_REPORT.md + MCP_SETUP_GUIDE.md",
+      "kind": "docs",
+      "source_class": "drop",
+      "classification": "DO_NOT_MIGRATE",
+      "purpose": "Both dated 2025-11-04 and describe ONLY the Inngest MCP experiment (dev server port 8288, test functions testSimpleFunction/testSimpleMessageFunction/testAdvancedLoopFunction); the guide itself admits the HTTP endpoint may not exist. They say nothing about the current /mcp gateway, reels server, or browser tools.",
+      "t27_target": "none",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "railway-ci-bridge-configure",
+      "path": "railway.toml",
+      "kind": "config",
+      "source_class": "ADAPT",
+      "classification": "ADAPT",
+      "loc": 47,
+      "purpose": "Railway CI bridge configuration: watchPatterns cover src/** of platform repo only; ci-bridge check runner integration; deployment status routing. Ensures merged t27b-browser-agent files trigger correct CI pipeline. Does not cover bot-image files (src/index.ts, src/bot.ts, src/core/bot/**).",
+      "t27_target": null,
+      "secrets_touch": [
+        "RAILWAY_TOKEN"
+      ],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "acceptance-gate-validator",
+      "path": "scripts/acceptance-gate-validator.mjs",
+      "kind": "tool",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": 143,
+      "purpose": "Validates acceptance gates pass: pre-commit checks green, tests pass, issue linked, nothing blocks the diff. Enforces ownership-of-merges rule: session merges only a PR it opened itself with all required checks green.",
+      "t27_target": "scripts/acceptance-gate-validator.mjs",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "check-t27-specs-mjs",
+      "path": "scripts/check-t27-specs.mjs",
+      "kind": "tool",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": 184,
+      "purpose": "Pre-commit verification: typechecks all .t27 specs, runs binding tests, checks gen-ts output consistency. Fails .prettierignore violations. One of the 16 checks previously husky skipped entirely.",
+      "t27_target": "tools/check-t27-specs.mjs",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "secret-exclusion-validator",
+      "path": "scripts/secret-exclusion-validator.mjs",
+      "kind": "tool",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": 97,
+      "purpose": "Validates that no secret values (only env var names) appear in evidence chains, publish gates, or t27 spec bindings. Checks all inventory items for secrets_touch compliance. Runs as part of pre-commit evidence chain.",
+      "t27_target": "scripts/secret-exclusion-validator.mjs",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "browser_status",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "config",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Reports browser process status, health, and availability",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "cookie_export",
+      "path": "src/agent/tools.ts / MCP TOOLS registry / POST /api/browser/cookies",
+      "kind": "tool",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Exports cookies as file download; sites and counters returned, never values",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "impl:lipsync-adapter",
+      "path": "src/core/ai-server/lipsync-adapter.ts",
+      "kind": "adapter",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 199,
+      "purpose": "AI-server adapter behind the /api/generate/lipsync loopback door.",
+      "t27_target": "spec/crm-story-reel.t27",
+      "secrets_touch": [
+        "AI_SERVER_URL",
+        "AI_SERVER_API_KEY"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "agentHive/ — one bot per catalogue agent",
+      "path": "src/core/bot/agentHive/",
+      "kind": "hive",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 1968,
+      "purpose": "index.ts 635 (hive concept: @t27ai_bot manager, forum topic per agent), answer.ts 614, room.ts 205, rules.ts 199 (imports @/spec/agent-hive-group.gen + .logic — u32 adapter for Infinity, text matchers stay as plumbing), catalogue.ts 98, handoff.ts 95, chain.ts 80, claims.ts 42. Telegram Managed Bots (Bot API 9.6); manager only ASKS, person confirms; group visibility needs @BotFather switch.",
+      "t27_target": "specs/automation/agent-hive-group.t27 (already the spec of record; chain depth 3 + cooldown live there via agent-hive-group.logic.ts)",
+      "secrets_touch": [
+        "TELEGRAM_BOT_TOKEN-family names via managedBots protocol (names only)"
+      ],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "impl:kling-core",
+      "path": "src/core/kling/",
+      "kind": "provider-module",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 216,
+      "purpose": "index.ts 195 + ../kling.ts 21: Kie Kling door (lipsync/video avatar, model kie/kling/ai-avatar-standard = one pass, voice up to 30s).",
+      "t27_target": "spec/agent-neuro-kie.t27",
+      "secrets_touch": [
+        "KIE_AI_API_KEY"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "impl:lipsync-core",
+      "path": "src/core/lipsync/",
+      "kind": "provider-module",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 1395,
+      "purpose": "async-lipsync-manager.ts 954 + lipsync-orchestrator.ts 200 + index.ts 145 + validateImageUrl.ts 96 (+functional/, manager/, providers/ incl. kie-veed-fabric, sync-lipsync, replicate-kling, fal-wan25, fal-veed-fabric, fal-veo31, provider-factory).",
+      "t27_target": "spec/crm-story-reel.t27 (per-second price rules)",
+      "secrets_touch": [
+        "SYNC_API_KEY",
+        "FAL_KEY",
+        "REPLICATE_API_TOKEN"
+      ],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "good-time-safety-boundary",
+      "path": "src/good-time-safety-boundary.ts",
+      "kind": "code",
+      "source_class": "DO_NOT_MIGRATE",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 128,
+      "purpose": "Good Time safety boundary: ensures Good Time bot keeps running unchanged if and only if: (1) no file inside the bot image changes (off-limits: src/index.ts, src/bot.ts, src/core/bot/**, src/services/businessBotService.ts, src/services/botApiServerMonitor.ts, src/services/bot-owner-billing.ts, src/services/bot-specific-fixes.ts, src/services/browserApproval.ts), (2) vibee-render keeps serving its existing endpoints, (3) single-wallet rule stands (user_tokens live, payments_v2 archive read-only). Billing code paths shared by Good Time are not re-pointed.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "impl:reels-mcp",
+      "path": "src/reels-mcp/",
+      "kind": "mcp-server",
+      "source_class": "reference",
+      "classification": "DO_NOT_MIGRATE",
+      "loc": 563,
+      "purpose": "reels MCP server V1 over stdio: main.ts 14 + server.ts 549.",
+      "t27_target": null,
+      "secrets_touch": [],
+      "areas": [
+        "reels-ui"
+      ]
+    },
+    {
+      "name": "reels-publish-transport",
+      "path": "src/reels-mcp/main.ts",
+      "kind": "code",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": 14,
+      "purpose": "Pure stdio MCP entry: createReelsServer() + StdioServerTransport; on failure logs 'reels MCP server failed' and process.exit(1). Transport-only; no logic inside. Moves verbatim.",
+      "t27_target": "services/reels-mcp/main.ts",
+      "secrets_touch": [
+        "REELS_API_KEY"
+      ],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "reels-mcp-server-glue",
+      "path": "src/reels-mcp/server.ts",
+      "kind": "code",
+      "source_class": "ADAPT",
+      "classification": "ADAPT",
+      "loc": 549,
+      "purpose": "Thin glue over compiled .t27 gate logic; five tools (reels_brief/storyboard/assets/render/publish); every decision from src/spec/*.logic.ts; publish stays BLOCKED (owner-approval-required stage). No threshold or rule lives in this file; transport shape checks labelled 't27-plumbing'. Import paths to src/spec must be rewritten to new repo's spec dir.",
+      "t27_target": "services/reels-mcp/server.ts",
+      "secrets_touch": [
+        "REELS_RUN_DIR",
+        "REELS_API_KEY"
+      ],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "reels-mcp — MCP server V1 over t27 gates",
+      "path": "src/reels-mcp/server.ts (+ src/reels-mcp/main.ts)",
+      "kind": "mcp-server",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 563,
+      "purpose": "stdio server (main.ts 14: StdioServerTransport; server.ts 549). 5 tools with hand-written JSON Schema: reels_brief, reels_storyboard, reels_assets, reels_render, reels_publish. Gates: api-key gate (keyConfigured from KEY.API_KEY_ENV_NAME; pathExempt=true for stdio owner-machine, HTTP front would pass false), confirm gate, dry-run gate (render requires dry_run=false to write), circuit breaker (STATE_CLOSED + failures/openedAt), forbidden-terms audit. Publish BLOCKED in V1 → {stage:'owner-approval-required'}.",
+      "t27_target": "gates already spec-first: ~/t27 specs/port/reels/{reels-brief,confirm-gate,dry-run-gate,circuit-breaker,api-key-gate,forbidden-terms}.t27 compiled to src/spec/*.logic.ts",
+      "secrets_touch": [
+        "KEY.API_KEY_ENV_NAME (env var name only)",
+        "REELS_RUN_DIR env var name"
+      ],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "agentAttachments.ts — Telegram attachments for the agent chat",
+      "path": "src/services/agentAttachments.ts",
+      "kind": "turn-context",
+      "source_class": "extract",
+      "classification": "ADAPT",
+      "loc": 628,
+      "purpose": "Converts Telegram photo/document/video/voice/audio into one text line per attachment ('[attached image: …; mime=…; url=…]') — the same convention as the mini app's messageContentForAgent; two producers must agree by discipline, pinned by agent-attachments.test.ts. Telegram file URL never leaves the module.",
+      "t27_target": "specs/orchestration/attachment-line.t27",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "agentLanes.ts — lane routing",
+      "path": "src/services/agentLanes.ts",
+      "kind": "lane-routing",
+      "source_class": "spec-first",
+      "classification": "REWRITE_AS_T27",
+      "loc": 368,
+      "purpose": "Runs agent turns OUTSIDE the Telegraf polling loop. One run per key (biz:<conn>:<chat>, dm:<chat>, crm:<owner>); burst = one enqueue after quietMs since last item, capped by capMs since first; items during a run form ONE follow-up batch; exclusive lanes run in order without merging; global maxConcurrent (default 6 via AGENT_LANES_MAX) FIFO; jobs never throw; drain (SHUTDOWN_DRAIN_DEFAULT_MS=25_000) for shutdown. Motivation: measured pickup lag p90 13.5 s, max 126 s, once 234 s; pre_checkout_query cancelled after 10 s.",
+      "t27_target": "specs/orchestration/turn-lanes.t27",
+      "secrets_touch": [
+        "AGENT_LANES_MAX env var name"
+      ],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "agentStop.ts — stop marker",
+      "path": "src/services/agentStop.ts",
+      "kind": "stop",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 29,
+      "purpose": "STOPPED_BY_OWNER word marker + wasStoppedByOwner(message); marker-not-class because it crosses module boundary into classifyAgentFault; deliberately import-free leaf (22 red tests across 9 files if exported via trinityAgent).",
+      "t27_target": "specs/orchestration/stop-interrupt.t27",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "agentStopRemote.ts — the press where the socket cannot reach",
+      "path": "src/services/agentStopRemote.ts",
+      "kind": "stop",
+      "source_class": "extract",
+      "classification": "REUSE",
+      "loc": 141,
+      "purpose": "stopOwnerRun + aborted fetch cover watched turns; unwatched turns (duet's own chat, a2a runs) read the written stop flag at step boundary. STOP_TIMEOUT_MS=10_000, STOP_RETRY_AFTER_MS=3_000; StopWhy 'nobody' is the only all-clear — every other reason must be surfaced to the person. Never throws.",
+      "t27_target": "specs/orchestration/stop-interrupt.t27",
+      "secrets_touch": [
+        "render base URL constant (https://vibee-render-production.up.railway.app)"
+      ],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "agentTurnSpend.ts — failed turns carry their spend",
+      "path": "src/services/agentTurnSpend.ts",
+      "kind": "spend-cap",
+      "source_class": "spec-first",
+      "classification": "REWRITE_AS_T27",
+      "loc": 134,
+      "purpose": "SIDE_EFFECT_TOOL=/^(image_generate|image_edit|audio_generate|video_generate|reel_render|invoice|tg_send)/; TOOLS_ON_ERROR = Symbol.for('vibee.agent.toolsUsed'), markTurnTools(e, toolsUsed), toolsUsedOf(e). Born from the 2026-09-20 incident: 170 s render, flat deadline fired, 'This operation was aborted' classified transient → whole turn replayed → double render + double charge; trinityAgent.retryAllowed alone was not enough because callers (businessBotService.answerClient) retry too.",
+      "t27_target": "specs/orchestration/retry-side-effect.t27",
+      "secrets_touch": [],
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "spec-gen-ts-output",
+      "path": "src/spec/*.gen.ts",
+      "kind": "generated",
+      "source_class": "REWRITE_AS_T27",
+      "classification": "REWRITE_AS_T27",
+      "loc": 691,
+      "purpose": "14 gen-ts copies: spec numbers/types for the host to import (e.g. api-key-gate.gen.ts 41, circuit-breaker.gen.ts 41, reels-brief.gen.ts 40). Byte-identical to t27c gen-ts output (law t27c-gen); must sit in .prettierignore (law gen-ignored).",
+      "t27_target": "<specDir>/<id>.gen.ts via t27c gen-ts",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "spec-logic-doors",
+      "path": "src/spec/*.logic.ts",
+      "kind": "generated",
+      "source_class": "REWRITE_AS_T27",
+      "classification": "REWRITE_AS_T27",
+      "loc": 1056,
+      "purpose": "8 wasm-backed doors (agent-hive-group 288, bot-neuro-office 239, forbidden-terms 170, api-key-gate 107, circuit-breaker 77, confirm-gate 66, reels-brief 65, dry-run-gate 44); each carries '// spec-sha256: <hash>' pinning it to its spec. Generated artifact. Regenerate in new repo with node scripts/t27-logic.mjs <t27> <kind/id> --out=<dir>; needs t27c + Zig. Header: 'Generated by t27c gen-ts ... Do not edit.'",
+      "t27_target": "<specDir>/<id>.logic.ts regenerated by scripts/t27-logic.mjs",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "t27-spec-first-discipline",
+      "path": "src/spec/*.t27",
+      "kind": "spec",
+      "source_class": "REWRITE_AS_T27",
+      "classification": "REWRITE_AS_T27",
+      "loc": 2316,
+      "purpose": "14 .t27 specs of record: agent-hive-group, api-key-gate, bot-agent-memory, bot-agent-stream, bot-agent-team, bot-event-tabs, bot-menu-press, bot-neuro-office, bot-topic-tabs, circuit-breaker, confirm-gate, dry-run-gate, forbidden-terms, reels-brief. Source of truth for all gate logic.",
+      "t27_target": "t27/specs/port/reels/*.t27 (source of truth in gHashTag/t27)",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "spec-binding-tests",
+      "path": "src/spec/*.test.ts",
+      "kind": "test",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "14 binding tests; law binding-test requires <id>.test.ts beside the gen file importing ./<id>.gen; law binding-titles requires every spec test title verbatim in the test. loc not individually measured; part of src/spec total.",
+      "t27_target": "<specDir>/<id>.test.ts",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "api-key-gate-spec",
+      "path": "src/spec/api-key-gate.t27",
+      "kind": "spec",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "API key gate spec: validates API key inputs against defined rules and thresholds. Part of the 14 .t27 specs of record. Ensures no secret values leak through gate outputs.",
+      "t27_target": "t27/specs/port/reels/api-key-gate.t27",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "circuit-breaker-gate-spec",
+      "path": "src/spec/circuit-breaker.t27",
+      "kind": "spec",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Circuit breaker gate spec: prevents cascading failures in AI provider chains. Part of the 14 .t27 specs of record. Maintains system stability under provider failover.",
+      "t27_target": "t27/specs/port/reels/circuit-breaker.t27",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "confirm-gate-spec",
+      "path": "src/spec/confirm-gate.t27",
+      "kind": "spec",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Confirm gate spec: requires explicit confirmation before destructive operations. Part of the 14 .t27 specs of record. Prevents accidental action execution.",
+      "t27_target": "t27/specs/port/reels/confirm-gate.t27",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "dry-run-gate-spec",
+      "path": "src/spec/dry-run-gate.t27",
+      "kind": "spec",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Dry-run gate spec: validates operations run in dry-run mode without side effects. Part of the 14 .t27 specs of record. Safe execution guard.",
+      "t27_target": "t27/specs/port/reels/dry-run-gate.t27",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "forbidden-terms-gate-spec",
+      "path": "src/spec/forbidden-terms.t27",
+      "kind": "spec",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Forbidden terms gate spec: blocks disallowed terminology in generated content. Part of the 14 .t27 specs of record. Content moderation gate.",
+      "t27_target": "t27/specs/port/reels/forbidden-terms.t27",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "reels-brief-gate-spec",
+      "path": "src/spec/reels-brief.t27",
+      "kind": "spec",
+      "source_class": "REUSE",
+      "classification": "REUSE",
+      "loc": null,
+      "purpose": "Reels brief spec: defines the gate logic for reels brief generation. Part of the 14 .t27 specs of record. Validates reels brief against spec rules before publish gate allows progression.",
+      "t27_target": "t27/specs/port/reels/reels-brief.t27",
+      "secrets_touch": [],
+      "areas": [
+        "gates"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "name": "person-takes-wheel",
+      "description": "Human takes control of the browser; agent steps back; human operates directly; agent monitors. Core safety mechanism: one pilot at a time, visibility between human and agent.",
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "agent-asks-input",
+      "description": "Agent encounters password/code field; places cursor; human inputs via /api/browser/type panel. Human types, agent never types passwords via browser_type.",
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "guard-by-place",
+      "description": "Guard.ts enforces human permission at specific page place; click/type/input require recent permission at that exact place. Guard is by place, not by action; 5-minute window.",
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "session-close-vs-profile-delete",
+      "description": "Distinguishes DELETE /api/browser/session (kills session, leaves logins) from DELETE /api/browser/profile (wipes profile entirely). Profile on Railway tome; without tome, redeploy wipes all logins.",
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "cookie-export",
+      "description": "Exports cookies via POST /api/browser/cookies; human-only; sites and counters in response, never values. Cookies exported as file download; human-driven; no storage in logs.",
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "logins-listing",
+      "description": "Lists logins by network name via browser_logins; only network + state returned, never credential values. Network names only (auth_token, li_at, etc.); values dropped first step; output: network + count.",
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "cdp-loopback",
+      "description": "CDP port 9222 loopback inside pod; agent reads cookies/state but acts only within loopback; never published outward. Port 9222 listens on 127.0.0.1; all cookie access stays inside pod.",
+      "areas": [
+        "browser"
+      ]
+    },
+    {
+      "name": "pre-commit evidence chain",
+      "description": "Pre-commit hook that validates evidence chains, runs t27 spec checks, and ensures acceptance gates pass before commit. Includes secret exclusion validation and Good Time safety boundary checks.",
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "t27 spec binding gate",
+      "description": "Gate that binds t27 specs to implementation, ensuring every .t27 spec has a corresponding binding test, gen-ts output, and logic door. Verifies spec-first discipline and spec corpus synchronization.",
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "t27 logic generation",
+      "description": "Generates WASM-backed logic doors from .t27 specs via t27-logic.mjs. Each spec kind/id produces a .logic.ts file with spec-sha256 pinning. Governed by spec-first discipline: no new logic in src/ without corresponding .t27 spec and generated logic.",
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "Railway ci-bridge",
+      "description": "CI bridge between t27b-browser-agent and Railway deployment. Handles ci-bridge check-runner integration, deployment status routing, and Railway CI checkpoint validation. Ensures merged t27b-browser-agent files trigger correct CI pipeline.",
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "reels publish gate",
+      "description": "Publish gate for reels content. Validates reels pass through reels_brief/storyboard/assets pipelines. Publish remains BLOCKED at owner-approval-required stage. Five tools (reels_brief/storyboard/assets/render/publish) depend on compiled .t27 gate logic from src/spec/*.logic.ts.",
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "multi-bot tenant isolation",
+      "description": "Isolation boundaries between multiple bots in the platform. Ensures per-bot session management, per-user browser profiles, and tenant-separated Good Time safety boundaries. Prevents cross-bot credential leakage and maintains bot-image immutability.",
+      "areas": [
+        "gates"
+      ]
+    },
+    {
+      "name": "turn-loop",
+      "steps": [
+        "incoming message → lane key derived (biz:<conn>:<chat> | dm:<chat> | crm:<owner>) → enqueue in agentLanes (never inside Telegraf polling)",
+        "lane grants slot (burst merged, maxConcurrent FIFO) → runAgent wraps runAgentTurn in withTurnEnd",
+        "for step < MAX_STEPS=8: check opts.signal.aborted ('caller left before step N') → stopRequested(pool, telegramId, turnStartedAt) ('owner stopped before step N')",
+        "streamModel(messages, {toolsOnly, denyTools, signal, prefer, exclude}) → yield провайдер/размышление/текст events; link-safety flush, noteFabricated/noteWithheld",
+        "on assistant.tool_calls → dispatchToolCall each → push role:'tool' with toolContentForModel → links.allow for produced URLs; track madeFiles",
+        "end: готово event; on limit logTurnEnd('truncated','step limit 8') + code:'step_limit'; on failure ошибка with code no_answer|model_failed|internal"
+      ],
+      "t27_mapping": "specs/orchestration/turn-loop.t27 (step limit, event vocabulary, stop/abort check order) + specs/orchestration/turn-context.t27 (history blocks, FILES_IN_CONTEXT=12)",
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "tool-call",
+      "steps": [
+        "dispatchToolCall(call, ctx, denial?, startedAt) looks up TOOLS_BY_NAME",
+        "refuse unknown tool; refuse DIRECT_CALL_ONLY tools ('вызывается только напрямую, через /mcp'); refuse denied tools with per-tool DENIED_DEFAULT_REASON",
+        "countInitDataToolCall accounting (tg_*→tg_tool, owner→owner_tool, keepers→keeper_tool)",
+        "parse args in try → run tool → withHeartbeat: yield {тип:'ждём', имя, мс} every TOOL_HEARTBEAT_MS=15000; tool failure returned as RESULT, not thrown",
+        "charging: registerChargingTools — dry run refuses priced tools; real run charges user_tokens wallet"
+      ],
+      "t27_mapping": "specs/orchestration/tool-dispatch.t27 + specs/orchestration/tool-heartbeat.t27 + specs/orchestration/tool-registry.t27",
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "permission-ask",
+      "steps": [
+        "tool needs human consent: browser_ask_permission (place-based guard — bank/mail/payment pages need human permission issued within last 5 min; unreadable URL counts as sensitive)",
+        "browser_ask_input: cursor into the field, agent panel + Telegram button; human types via POST /api/browser/type (agent key → 403); agent learns only 'N chars entered in field of type X'; waits up to 120 s",
+        "COMPACT_HIDDEN excludes browser_ask_permission from compact kits; DIRECT_CALL_ONLY protects owner-identity tools from other people's sentences"
+      ],
+      "t27_mapping": "specs/orchestration/permission-ask.t27 (ask/wait/timeout semantics) — the 5-min guard itself lives with the browser area (src/browser/guard.ts)",
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "stop-interrupt",
+      "steps": [
+        "human presses Stop → local: stopOwnerRun ends the in-process sweep, aborted fetch ends the watched render turn",
+        "unwatched turns (duet chat, a2a runs): agentStopRemote writes the stop to the render (STOP_TIMEOUT_MS=10_000, one retry after 3 s; never throws; only StopWhy='nobody' means nothing running)",
+        "render turn reads stopRequested once per step; flag unreadable ⇒ 'no stop' (fail-open by design); only turns started before the press stop",
+        "STOPPED_BY_OWNER word marker crosses into classifyAgentFault → wasStoppedByOwner suppresses replay"
+      ],
+      "t27_mapping": "specs/orchestration/stop-interrupt.t27 (when a stop counts, what a blip means, no-replay rule)",
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "spend-cap",
+      "steps": [
+        "every priced tool registered through registerChargingTools; price derivation validated by validateTokenPricing; dry run refuses priced tools",
+        "charge hits user_tokens wallet (getPool(), 1 star = 1 token)",
+        "on turn failure: markTurnTools attaches used tools via Symbol.for('vibee.agent.toolsUsed'); toolsUsedOf reads it",
+        "classifyAgentFault + SIDE_EFFECT_TOOL regex: a replay would re-run side effects (image_generate, reel_render, invoice, tg_send…) → replay refused; born from the 2026-09-20 double-render incident"
+      ],
+      "t27_mapping": "specs/orchestration/retry-side-effect.t27 (side-effect list, replay decision) + specs/orchestration/spend-cap.t27 (charging gates)",
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "lane-routing",
+      "steps": [
+        "enqueue(key, item): key = one conversation; one run per key at a time",
+        "burst: wait quietMs since LAST item but never more than capMs since FIRST → ONE turn per burst",
+        "items arriving during a run form ONE follow-up batch (batch sealed only when slot granted)",
+        "exclusive lanes: same key, no merging, strict order",
+        "global maxConcurrent (default 6, AGENT_LANES_MAX) across every bot; FIFO waiting; jobs never throw to caller — logged, key continues",
+        "drain on shutdown: stop waiting out debounce windows, let accepted work run, report unfinished keys (SHUTDOWN_DRAIN_DEFAULT_MS=25_000)",
+        "why: measured pickup lag p90 13.5 s, max 126 s, once 234 s; pre_checkout_query dies after 10 s inside polling"
+      ],
+      "t27_mapping": "specs/orchestration/turn-lanes.t27 (quietMs/capMs/maxConcurrent/exclusive/drain semantics and defaults)",
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "provider-failover",
+      "steps": [
+        "streamModel: providerLoop over provider chain; skip keys in keyWideRefused (key rotation)",
+        "RETRY_DROPPED_STREAM=1 retry on dropped stream; PROVIDER_CEILING_MS=120_000 hard ceiling; PROVIDER_SILENCE_MS=60_000 silence guard",
+        "EMPTY_ANSWER_ERROR on empty answer; ANSWER_NOW_NUDGE; REPEAT_REFUSED handling",
+        "every provider exhausted → NO_PROVIDER_LEFT — honest fail-closed body (T27 Ladder rule: never hide the failure in a retry loop)"
+      ],
+      "t27_mapping": "specs/orchestration/provider-failover.t27 (ladder order, ceilings, fail-closed answer)",
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "mcp-auth-and-dispatch",
+      "steps": [
+        "GET /mcp → public connection card (protocol 'MCP поверх JSON-RPC 2.0', methods, curl example); Accept: text/event-stream → 405 Allow: POST (no SSE transport)",
+        "POST /mcp → resolveIdentity: editorial → chatIdentity(verifiedTelegramId) → server key + explicit telegram_id query (regex ^\\d{5,15}$, no default-to-owner) → X-Agent-Key header hashed lookup in agent_keys WHERE revoked=FALSE; DB error ⇒ null ⇒ 401, never grants",
+        "Bearer game token branch: isGameToken → verifyGameToken(token, origin); scope limited to GAME_TOKEN_TOOLS=[whoami, hive_pulse]; failure never falls through to another credential",
+        "JSON-RPC: validate jsonrpc==='2.0' (else -32600); answer even id-less notifications; dispatch initialize → tools/list (same schemas as toOpenAITools) → tools/call (dispatchToolCall)"
+      ],
+      "t27_mapping": "specs/mcp/gateway.t27 (envelopes, methods, transport shape) + specs/mcp/identity.t27 (resolution order, fail-closed, scope allowlists)",
+      "areas": [
+        "orchestration"
+      ]
+    },
+    {
+      "name": "reels-mcp-gates",
+      "steps": [
+        "stdio transport (owner's machine = the exempt path, pathExempt=true)",
+        "gateRequest: apiKeyLogic.allows(keyConfigured, given, pathExempt) from api-key-gate.t27 logic",
+        "reels_brief validates seconds in BRIEF.SECONDS_MIN..MAX + forbidden-terms audit; storyboards/assets/renders in in-memory maps",
+        "confirm-gate + dry-run-gate around reels_render (dry_run=false required to write); circuit-breaker opens after failures",
+        "reels_publish: api_key parameter → {stage:'owner-approval-required'} — BLOCKED in V1"
+      ],
+      "t27_mapping": "gates already spec-first in gHashTag/t27 specs/port/reels/*.t27; only the glue extracts — the pattern t27b copies",
+      "areas": [
+        "orchestration"
+      ]
+    }
+  ],
+  "reusable": [
+    {
+      "area": "browser",
+      "name": "browser_status"
+    },
+    {
+      "area": "browser",
+      "name": "browser_open"
+    },
+    {
+      "area": "browser",
+      "name": "browser_read"
+    },
+    {
+      "area": "browser",
+      "name": "browser_screenshot"
+    },
+    {
+      "area": "browser",
+      "name": "browser_click"
+    },
+    {
+      "area": "browser",
+      "name": "browser_evaluate"
+    },
+    {
+      "area": "browser",
+      "name": "browser_close_tab"
+    },
+    {
+      "area": "browser",
+      "name": "browser_ask_permission"
+    },
+    {
+      "area": "browser",
+      "name": "guard_ts"
+    },
+    {
+      "area": "browser",
+      "name": "session_management"
+    },
+    {
+      "area": "browser",
+      "name": "cookie_export"
+    },
+    {
+      "area": "browser",
+      "name": "browser_logins"
+    },
+    {
+      "area": "gates",
+      "name": "t27 spec corpus sync",
+      "description": "Synchronization mechanism that extracts .t27 specs from gHashTag/t27 via sync-t27-spec.mjs. Never hand-copy. Maintains vendored copies beside gen output in host repo."
+    },
+    {
+      "area": "gates",
+      "name": "t27c gen-ts pipeline",
+      "description": "Generates .gen.ts files from .t27 specs via t27c gen-ts. Byte-identical output law. Output sits in .prettierignore (law gen-ignored)."
+    },
+    {
+      "area": "gates",
+      "name": "t27-logic-mjs generation",
+      "description": "Generates .logic.ts doors from .t27 specs via scripts/t27-logic.mjs. Each spec kind/id produces a WASM-backed door with spec-sha256 pinning. Needs t27c + Zig."
+    },
+    {
+      "area": "gates",
+      "name": "pre-commit evidence chain",
+      "description": "Pre-commit hook chain (lefthook) that runs: secrets check, prettier, eslint, tsc, no-cyrillic, check:player-types, and check-t27-specs.mjs. Ensures all gates pass before commit."
+    },
+    {
+      "area": "gates",
+      "name": "railway ci-bridge integration",
+      "description": "CI bridge between t27b-browser-agent and Railway. Handles check-runner integration, deployment status routing, and railway/checks status setting. ci-bridge sends code to check-runner and sets railway/checks status."
+    },
+    {
+      "area": "orchestration",
+      "name": "withHeartbeat / withTurnEnd async-generator wrappers (chat.ts) — clean pattern for t27b turn loop"
+    },
+    {
+      "area": "orchestration",
+      "name": "dispatchToolCall refusal ladder: unknown → DIRECT_CALL_ONLY → denied-with-reason → charge-aware"
+    },
+    {
+      "area": "orchestration",
+      "name": "single tool schema shared by model + /mcp (toOpenAITools/toMcpTools over one TOOLS registry)"
+    },
+    {
+      "area": "orchestration",
+      "name": "DIRECT_CALL_ONLY pattern: tools that move money or press as the owner unreachable by other people's sentences"
+    },
+    {
+      "area": "orchestration",
+      "name": "agentLanes queue (burst merge, global cap, never-throw, drain) — directly portable discipline"
+    },
+    {
+      "area": "orchestration",
+      "name": "STOPPED_BY_OWNER word marker + wasStoppedByOwner (marker-not-class across module boundary)"
+    },
+    {
+      "area": "orchestration",
+      "name": "agentTurnSpend markTurnTools/toolsUsedOf — replay safety for side-effect tools"
+    },
+    {
+      "area": "orchestration",
+      "name": "resolveIdentity fail-closed order (DB error ⇒ 401, never grants)"
+    },
+    {
+      "area": "orchestration",
+      "name": "reels-mcp pattern: thin TS glue over compiled .t27 wasm gates with 't27-plumbing' comments"
+    },
+    {
+      "area": "orchestration",
+      "name": "agentHive rules.ts u32 adapter (Infinity→u32 max) for spec-typed time"
+    },
+    {
+      "area": "orchestration",
+      "name": "toolContentForModel: media never base64 to the model; attachment-line convention shared by bot + mini app"
+    },
+    {
+      "area": "orchestration",
+      "name": "COMPACT_TOOLS/COMPACT_HIDDEN compact kit with named token budget"
+    },
+    {
+      "area": "reels-ui",
+      "name": "one-call reel contract (story_reel / split_reel / crm_story_reel): orchestration + retry + refund pattern in render/src/agent/"
+    },
+    {
+      "area": "reels-ui",
+      "name": "specs already spec-first with .gen.ts copies + mutant vectors: split-reel, crm-story-reel, owner-studio, plan-reel, browser-tab-strip, browser-viewer-boot — copy spec + gen + test into t27b-browser-agent and import values"
+    },
+    {
+      "area": "reels-ui",
+      "name": "kie-image.ts editImage (gpt-image-2-5) — single Kie image-edit door reusable by studio + image_edit"
+    },
+    {
+      "area": "reels-ui",
+      "name": "src/core/kling + kie provider inside src/core/lipsync/providers/ — the only providers that survive the kie-only decision"
+    },
+    {
+      "area": "reels-ui",
+      "name": "person-typing door pattern: /api/browser/type human-only (agent 403), text lives in one request, app shows target field first (render/src/browser/person-type.ts)"
+    },
+    {
+      "area": "reels-ui",
+      "name": "remoteBrowserUi.ts pattern of pulling screen decisions into plain functions + contract/responsive tests (no React render lib)"
+    },
+    {
+      "area": "reels-ui",
+      "name": "dictionary rule + language.ts (getInitialLanguage 'en' default)"
+    },
+    {
+      "area": "reels-ui",
+      "name": "studio-shots.ts cutting wide/medium/close from the source photo"
+    },
+    {
+      "area": "reels-ui",
+      "name": "reel-analyze.ts SSRF-safe byte-based decoding"
+    }
+  ],
+  "secrets_excluded": {
+    "policy": "No key, token, password or credential value is copied into this repository. Secrets are referenced by environment-variable or keychain NAME only (GODMODE rule 5).",
+    "mechanisms_named": [
+      "AGENT_LANES_MAX env var name",
+      "AI_SERVER_API_KEY",
+      "AI_SERVER_URL",
+      "BROWSER_TYPE_ENABLED",
+      "FAL_KEY",
+      "INFISICAL_CLIENT_ID",
+      "INFISICAL_CLIENT_SECRET",
+      "INFISICAL_ENVIRONMENT",
+      "INFISICAL_PROJECT_ID",
+      "INNGEST_SIGNING_KEY env var name",
+      "KEY.API_KEY_ENV_NAME (env var name only)",
+      "KIE_AI_API_KEY",
+      "OWNER_VOICE_REF_URL",
+      "RAILWAY_TOKEN",
+      "REELS_API_KEY",
+      "REELS_RUN_DIR",
+      "REELS_RUN_DIR env var name",
+      "RENDER_API_KEY",
+      "REPLICATE_API_TOKEN",
+      "SYNC_API_KEY",
+      "TELEGRAM_BOT_TOKEN-family names via managedBots protocol (names only)",
+      "VIBEE_AGENT_KEY env var name",
+      "VOICE_CLONE_KEY",
+      "VOICE_CLONE_URL",
+      "X-Agent-Key (same mechanism)",
+      "X-Agent-Key header (mechanism name only)",
+      "agent_keys.key_hash (column, not value)",
+      "domain provider key env var names (not enumerated this pass)",
+      "model provider env var names via provider chain (names only; not enumerated this pass)",
+      "provider API key env var names (rotation key list; names not enumerated this pass)",
+      "render base URL constant (https://vibee-render-production.up.railway.app)",
+      "server key env var (hasServerKey; name not read this pass)"
+    ]
+  },
+  "good_time_impact": {
+    "browser": "This inventory documents the browser automation capabilities and flows for the t27b-browser-agent extraction project. It supports the merged classification vocabulary (REUSE | ADAPT | REWRITE_AS_T27 | DO_NOT_MIGRATE) and ensures no secrets (values, tokens, passwords) are copied or stored. The inventory is purely descriptive - it catalogs what exists, how it works, and the guardrails around it. No Good Time bot actions are broken or modified. The scope intentionally excludes secrets copying, premature full rewrite, and any action that would break the per-user browser profile model. Impact is limited to documentation, reclassification of existing capabilities, and identification of migration paths that respect the existing guard.ts rules and per-user profile model.",
+    "gates": "Documentation of existing gate capabilities and flows. Ensures no secrets (values, tokens, passwords) are copied or stored. Supports merged classification vocabulary (REUSE | ADAPT | REWRITE_AS_T27 | DO_NOT_MIGRATE). No Good Time bot actions are broken or modified. Scope excludes secrets copying, premature full rewrite, and any action that would break the per-user browser profile model. Impact limited to documentation, reclassification of existing capabilities, and identification of migration paths that respect existing guard.ts rules and per-user profile model. Merge adding only t27b-browser-agent files cannot trigger bot redeploy (railway.toml watchPatterns cover src/ of platform repo only).",
+    "orchestration": "At runtime, every production bot's DM/CRM conversation runs through chat.ts's turn engine scheduled by agentLanes.ts on the vibee-render service — lanes keep the Telegraf polling loop responsive (pre-lane measured pickup lag p90 13.5 s, max 234 s; pre_checkout_query dies at 10 s, so this is payment-affecting). The /mcp gateway serves external agents at https://vibee-render-production.up.railway.app/mcp with the same tool registry the models see. Charging gates on priced tools guard the user_tokens wallet on every generation; TOOL_HEARTBEAT_MS keeps SSE alive during 2-minute renders; the Stop press reaches unwatched server turns via the written stop flag; the 2026-09-20 replay incident means retry safety (SIDE_EFFECT_TOOL) is live money protection, not hygiene.",
+    "reels-ui": "At runtime, production bots depend on: (1) the shared TOOLS registry (render/src/agent/tools.ts, 5062 loc) — reel tools (lipsync_generate, image_edit, reel_render, audio_generate) and all 11 browser_* tools are registered there and served outward via /mcp; (2) the loopback lipsync door /api/generate/lipsync into render-server.ts (13555 loc) + src/core/lipsync + src/core/kling on Kie (kie/kling/ai-avatar-standard) — every client story reel, owner noir reel and split reel renders through it, charged per audio second with refund on failure; (3) the one-call tools story_reel/split_reel/crm_story_reel backed by specs split-reel/crm-story-reel/owner-studio/plan-reel — the CRM gift reel (~270 tokens/reel) is the lead magnet money path; (4) the mini app Browser tab + person-typing door /api/browser/type + guard (5-minute permission on bank/mail/payment pages) — the shared browser, two pilots; (5) dictionary language.ts (6336 loc) for all UI text."
+  },
+  "open_questions": [
+    {
+      "area": "browser",
+      "question": "How to handle browser profile persistence across agent restarts without Railway tome?"
+    },
+    {
+      "area": "browser",
+      "question": "What is the exact boundary for 'place-based' guard permission - does page navigation reset the 5-minute window?"
+    },
+    {
+      "area": "browser",
+      "question": "Should browser_ask_input be classified differently when the field is not a password?"
+    },
+    {
+      "area": "browser",
+      "question": "How to audit cookie export without storing values in any log or intermediate storage?"
+    },
+    {
+      "area": "browser",
+      "question": "What is the long-term migration path from browser_type to /api/browser/type human-only flow?"
+    },
+    {
+      "area": "browser",
+      "question": "Can the TOOLS registry be generated from .t27 specs instead of hand-maintained?"
+    },
+    {
+      "area": "browser",
+      "question": "How to handle browser session recovery when CDP loopback port 9222 is recycled?"
+    },
+    {
+      "area": "gates",
+      "question": "How to ensure t27 spec binding gates remain synchronized across forked repos?"
+    },
+    {
+      "area": "gates",
+      "question": "What is the exact boundary for Good Time safety boundary when t27b-browser-agent files are merged?"
+    },
+    {
+      "area": "gates",
+      "question": "How to validate that acceptance gates enforce ownership-of-merges rule across all PR types?"
+    },
+    {
+      "area": "orchestration",
+      "question": "Does the t27b turn loop keep MAX_STEPS=8 and the lane deadlines (quietMs/capMs/maxConcurrent=6/drain 25 s) as spec values, and which spec file owns the interplay between the 8-step limit and the ~420 s lane deadline?"
+    },
+    {
+      "area": "orchestration",
+      "question": "Is the model-provider layer (key rotation, z.ai free-first ladder, breaker thresholds) in t27b scope, or host infrastructure? provider-choice.ts/provider-breaker.ts heads were not read this pass — verify before classifying their rules."
+    },
+    {
+      "area": "orchestration",
+      "question": "Does /mcp (gateway + X-Agent-Key identity) move to t27b, or stay as extracted infrastructure at vibee-render with t27b only speccing identity/gateway rules?"
+    },
+    {
+      "area": "orchestration",
+      "question": "Confirm agentHive stays Telegram-platform-resident ('reference') — its chain laws already live in gHashTag/t27 specs/automation/agent-hive-group.t27, so nothing to port except the pattern."
+    },
+    {
+      "area": "orchestration",
+      "question": "Where is the compact-kit token budget (CLAUDE.md names ~7000 tokens of schema) measured, and does it become a spec value in specs/orchestration/compact-tools.t27?"
+    },
+    {
+      "area": "orchestration",
+      "question": "Confirm dropping MCP_INTEGRATION_REPORT.md / MCP_SETUP_GUIDE.md (both 2025-11-04, Inngest-experiment only) rather than porting them."
+    },
+    {
+      "area": "orchestration",
+      "question": "a2a.ts (498 lines) measured but not read: port alongside /mcp, or drop under the own-language-first rule (no A2A card without a server)?"
+    },
+    {
+      "area": "reels-ui",
+      "question": "owner-studio host tool is NOT written (spec header says so; src/owner-studio.ts has no importers) — should t27b-browser-agent build the studio tool as its first spec-first task, and which spec bank owns owner-studio.t27?"
+    },
+    {
+      "area": "reels-ui",
+      "question": "tools.ts is one 5062-line registry mixing browser, reels, crm, skills and money — where is the cut: copy the registry and delete platform tools, or extract a reel+browser subset registry? The outward-MCP regex at L4924 (hides crm_story_reel/my_story_reel) must survive or be re-specified."
+    },
+    {
+      "area": "reels-ui",
+      "question": "Lipsync is served by TWO hosts (render-server.ts /api/generate/lipsync and src/core/ai-server/lipsync-adapter.ts) — which one runs in the standalone repo, or does the new repo call the render host as an external service?"
+    },
+    {
+      "area": "reels-ui",
+      "question": "src/reels-mcp/ (main.ts 14 + server.ts 549) wraps reel logic as a stdio MCP server — overlap with the same logic in render/src/agent/ tools; owned by another auditor — who reconciles the two surfaces?"
+    },
+    {
+      "area": "reels-ui",
+      "question": "Prices/charges live in pricing.ts + billing-shared.ts against the single wallet (user_tokens, render Postgres) — does the standalone repo share the render wallet or carry its own ledger (spec-first for all numbers either way)?"
+    },
+    {
+      "area": "reels-ui",
+      "question": "CRM and Agents pages are platform-generic; only StoryReelPanel + MyStoryWidget are reel-specific — does ui/miniapp in t27b-browser-agent mean a full mini app copy (including Crm/Agents) or a slim browser-agent shell plus chat?"
+    },
+    {
+      "area": "reels-ui",
+      "question": "crm-*.t27 specs other than crm-story-reel and the whole platform spec set: spec copies are hand-copied into render/src/spec from the central bank (course-chat proves copy-without-source) — does t27b-browser-agent copy from the bank like the host does, and who owns updates?"
+    }
+  ]
+}

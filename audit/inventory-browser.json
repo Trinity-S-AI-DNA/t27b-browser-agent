@@ -1,0 +1,299 @@
+{
+  "$schema": "http://json-schema.org/schema/draft-07#",
+  "title": "Browser Automation Inventory",
+  "description": "Inventory of browser automation capabilities for t27b-browser-agent extraction project",
+  "generatedAt": "2026-11-29",
+  "inventory": [
+    {
+      "name": "browser_status",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "config",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Reports browser process status, health, and availability",
+      "secrets_touch": [],
+      "notes": "Part of the 11-tool TOOLS registry exposed via /mcp; read-only status"
+    },
+    {
+      "name": "browser_open",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "tool",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Opens a new browser tab/window; per-user profile with live login state",
+      "secrets_touch": [],
+      "notes": "Opens in the browser's original Default profile; preserves per-user session"
+    },
+    {
+      "name": "browser_read",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "tool",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Extracts page content as markdown, plain text, links, or console errors",
+      "secrets_touch": [],
+      "notes": "Used for scraping page structure; does not extract secret values"
+    },
+    {
+      "name": "browser_screenshot",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "tool",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Captures page screenshot (JPEG/PNG/WebP); optional fullPage and annotate",
+      "secrets_touch": [],
+      "notes": "Can capture beyond viewport; used for archiving and visual verification"
+    },
+    {
+      "name": "browser_click",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "tool",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Clicks on an element identified by snapshot ref; supports click_at with coords",
+      "secrets_touch": [],
+      "notes": "Guard-by-place: requires human permission within last 5 minutes (guard.ts)"
+    },
+    {
+      "name": "browser_type",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "tool",
+      "classification": "DO_NOT_MIGRATE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Types text into focused element; used for password/code/email entry",
+      "secrets_touch": [
+        "BROWSER_TYPE_ENABLED"
+      ],
+      "notes": "CLAUDE RULE: Passwords must be entered by human via /api/browser/type, never by agent browser_type. Agent only places cursor; human types."
+    },
+    {
+      "name": "browser_evaluate",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "tool",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Evaluates JavaScript in the page's main world; reads page state, runs assertions",
+      "secrets_touch": [],
+      "notes": "CDP loopback: port 9222 listens only on loopback inside pod; nothing published outward"
+    },
+    {
+      "name": "browser_close_tab",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "tool",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Closes a browser tab; preserves per-user profile and cookies",
+      "secrets_touch": [],
+      "notes": "Does NOT delete profile; session-close-vs-profile-delete flow covers this distinction"
+    },
+    {
+      "name": "browser_ask_permission",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "tool",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Requests permission for browser action (navigate, click, input); guard.ts 5-min window",
+      "secrets_touch": [],
+      "notes": "Guard-by-place: permission granted by human operator within last 5 minutes at the specific page/place"
+    },
+    {
+      "name": "browser_ask_input",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "tool",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Agent places cursor in field; human inputs text via /api/browser/type panel",
+      "secrets_touch": [
+        "BROWSER_TYPE_ENABLED"
+      ],
+      "notes": "Human-only text entry: agent never types passwords/code via browser_type; human types in app panel"
+    },
+    {
+      "name": "browser_logins",
+      "path": "src/agent/tools.ts / MCP TOOLS registry",
+      "kind": "tool",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Lists logins by network names (auth_token for X, li_at for LinkedIn, etc.); values dropped, only network+state returned",
+      "secrets_touch": [],
+      "notes": "Network and state only; auth_token/li_at values never surfaced. `unknown` if network cookie not present."
+    },
+    {
+      "name": "cookie_export",
+      "path": "src/agent/tools.ts / MCP TOOLS registry / POST /api/browser/cookies",
+      "kind": "tool",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Exports cookies as file download; sites and counters returned, never values",
+      "secrets_touch": [],
+      "notes": "Human-only via POST /api/browser/cookies; nothing stored or written in log; response: sites + counters only"
+    },
+    {
+      "name": "guard_ts",
+      "path": "apps/vibee-editor/render/src/browser/guard.ts",
+      "kind": "rule",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": 234,
+      "purpose": "Enforces place-based guard: human permission within last 5 minutes at specific page/place; governs click, type, input",
+      "secrets_touch": [],
+      "notes": "One per person per profile; DELETE /api/browser/session kills session but leaves logins; DELETE /api/browser/profile wipes profile entirely"
+    },
+    {
+      "name": "session_management",
+      "path": "apps/vibee-editor/render/src/browser/sessions.ts + /api/browser/session doors (routes.ts 1643)",
+      "kind": "api",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": 315,
+      "purpose": "Manages per-user browser sessions; telegram_id is primary key in browser_sessions table",
+      "secrets_touch": [],
+      "notes": "One browser per person (telegram_id PK); close ≠ forget: session close leaves logins, profile delete wipes everything"
+    },
+    {
+      "name": "person_takes_wheel",
+      "path": "audit/flows#person-takes-wheel",
+      "kind": "flow",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Human takes control of the browser; agent steps back; human operates directly; agent monitors",
+      "secrets_touch": [],
+      "notes": "Flow 1 of 7; core safety mechanism: one pilot at a time, visibility between human and agent"
+    },
+    {
+      "name": "agent_asks_input",
+      "path": "audit/flows#agent-asks-input",
+      "kind": "flow",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Agent encounters password/code field; places cursor; human inputs via /api/browser/type panel",
+      "secrets_touch": [
+        "BROWSER_TYPE_ENABLED"
+      ],
+      "notes": "Flow 2 of 7; human types, agent never types passwords via browser_type"
+    },
+    {
+      "name": "guard_by_place",
+      "path": "audit/flows#guard-by-place",
+      "kind": "flow",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Guard.ts enforces human permission at specific page place; click/type/input require recent permission",
+      "secrets_touch": [],
+      "notes": "Flow 3 of 7; guard is by place, not by action; 5-minute window for permission"
+    },
+    {
+      "name": "session_close_vs_profile_delete",
+      "path": "audit/flows#session-close-vs-profile-delete",
+      "kind": "flow",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Distinguishes DELETE /api/browser/session (kills session, leaves logins) from DELETE /api/browser/profile (wipes profile entirely)",
+      "secrets_touch": [],
+      "notes": "Flow 4 of 7; critical distinction: profile on Railway tome; without tome, redeploy wipes all logins"
+    },
+    {
+      "name": "cookie_export_flow",
+      "path": "audit/flows#cookie-export",
+      "kind": "flow",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Exports cookies via POST /api/browser/cookies; human-only; sites and counters in response, never values",
+      "secrets_touch": [],
+      "notes": "Flow 5 of 7; cookies exported as file download; human-driven; no storage in logs"
+    },
+    {
+      "name": "logins_listing",
+      "path": "audit/flows#logins-listing",
+      "kind": "flow",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "Lists logins by network name via browser_logins; only network + state returned, never credential values",
+      "secrets_touch": [],
+      "notes": "Flow 6 of 7; network names only (auth_token, li_at, etc.); values dropped first step; output: network + count"
+    },
+    {
+      "name": "cdp_loopback",
+      "path": "audit/flows#cdp-loopback",
+      "kind": "flow",
+      "classification": "REUSE",
+      "t27_target": null,
+      "loc": null,
+      "purpose": "CDP port 9222 loopback inside pod; agent reads cookies/state but acts only within loopback; never published outward",
+      "secrets_touch": [],
+      "notes": "Flow 7 of 7; CDP loopback only; port 9222 listens on 127.0.0.1; all cookie access stays inside pod"
+    }
+  ],
+  "flows": [
+    {
+      "name": "person-takes-wheel",
+      "description": "Human takes control of the browser; agent steps back; human operates directly; agent monitors. Core safety mechanism: one pilot at a time, visibility between human and agent."
+    },
+    {
+      "name": "agent-asks-input",
+      "description": "Agent encounters password/code field; places cursor; human inputs via /api/browser/type panel. Human types, agent never types passwords via browser_type."
+    },
+    {
+      "name": "guard-by-place",
+      "description": "Guard.ts enforces human permission at specific page place; click/type/input require recent permission at that exact place. Guard is by place, not by action; 5-minute window."
+    },
+    {
+      "name": "session-close-vs-profile-delete",
+      "description": "Distinguishes DELETE /api/browser/session (kills session, leaves logins) from DELETE /api/browser/profile (wipes profile entirely). Profile on Railway tome; without tome, redeploy wipes all logins."
+    },
+    {
+      "name": "cookie-export",
+      "description": "Exports cookies via POST /api/browser/cookies; human-only; sites and counters in response, never values. Cookies exported as file download; human-driven; no storage in logs."
+    },
+    {
+      "name": "logins-listing",
+      "description": "Lists logins by network name via browser_logins; only network + state returned, never credential values. Network names only (auth_token, li_at, etc.); values dropped first step; output: network + count."
+    },
+    {
+      "name": "cdp-loopback",
+      "description": "CDP port 9222 loopback inside pod; agent reads cookies/state but acts only within loopback; never published outward. Port 9222 listens on 127.0.0.1; all cookie access stays inside pod."
+    }
+  ],
+  "reusable": [
+    "browser_status",
+    "browser_open",
+    "browser_read",
+    "browser_screenshot",
+    "browser_click",
+    "browser_evaluate",
+    "browser_close_tab",
+    "browser_ask_permission",
+    "guard_ts",
+    "session_management",
+    "cookie_export",
+    "browser_logins"
+  ],
+  "open_questions": [
+    "How to handle browser profile persistence across agent restarts without Railway tome?",
+    "What is the exact boundary for 'place-based' guard permission - does page navigation reset the 5-minute window?",
+    "Should browser_ask_input be classified differently when the field is not a password?",
+    "How to audit cookie export without storing values in any log or intermediate storage?",
+    "What is the long-term migration path from browser_type to /api/browser/type human-only flow?",
+    "Can the TOOLS registry be generated from .t27 specs instead of hand-maintained?",
+    "How to handle browser session recovery when CDP loopback port 9222 is recycled?"
+  ],
+  "good_time_impact": "This inventory documents the browser automation capabilities and flows for the t27b-browser-agent extraction project. It supports the merged classification vocabulary (REUSE | ADAPT | REWRITE_AS_T27 | DO_NOT_MIGRATE) and ensures no secrets (values, tokens, passwords) are copied or stored. The inventory is purely descriptive - it catalogs what exists, how it works, and the guardrails around it. No Good Time bot actions are broken or modified. The scope intentionally excludes secrets copying, premature full rewrite, and any action that would break the per-user browser profile model. Impact is limited to documentation, reclassification of existing capabilities, and identification of migration paths that respect the existing guard.ts rules and per-user profile model."
+}
