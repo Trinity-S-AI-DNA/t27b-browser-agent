@@ -33,10 +33,10 @@ on 2026-11-30). On owner approval, the exact sequence:
 gh repo create Trinity-S-AI-DNA/t27b-browser-agent --private \
   --description ".t27-native AI browser agent: one real per-user browser, spec-first"
 git remote add origin git@github.com:Trinity-S-AI-DNA/t27b-browser-agent.git
-git push -u origin main   # main = 3109abe, CI workflow included
+git push -u origin main   # main at push time; M0 close-out head was c93c7b6
 gh run watch              # acceptance: CI green (builds t27c from upstream)
 ```
 
-Acceptance: remote exists, `gh api repos/Trinity-S-AI-DNA/t27b-browser-agent --jq .default_branch` = `main`, remote HEAD = `3109abe`, CI green, no secrets pushed (audit artifacts carry env-var names only).
+Acceptance: remote exists, `gh api repos/Trinity-S-AI-DNA/t27b-browser-agent --jq .default_branch` = `main`, remote HEAD = local `main` at push time (M0 close-out head `c93c7b6` plus any docs commits pushed with it), CI green, no secrets pushed (audit artifacts carry env-var names only).
 
 Then M2 per `docs/M2_PLAN.md`.
