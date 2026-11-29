@@ -13,3 +13,6 @@ audit:
 check-specs:
 	@for f in $$(find specs -name '*.t27'); do t27c check $$f || exit 1; done
 	@echo "specs ok"
+
+check-fmt:
+	@true

@@ -1,0 +1,31 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build t27c from the upstream t27 crate
+        run: |
+          git clone --depth 1 https://github.com/gHashTag/t27 /tmp/t27
+          cargo build --release -p t27c --manifest-path /tmp/t27/Cargo.toml
+          echo "/tmp/t27/target/release" >> "$GITHUB_PATH"
+
+      - name: Inventory JSON valid
+        run: make audit
+
+      - name: Specs typecheck
+        run: make check-specs
+
+      - name: No secret values in tracked files
+        run: |
+          ! grep -rniE "(api[_-]?key|token|password|secret)[[:space:]]*[:=][[:space:]]*['\"][A-Za-z0-9_/-]{16,}" \
+            audit docs specs scripts services Makefile README.md || {
+            echo "secret-shaped literal found"; exit 1; }
