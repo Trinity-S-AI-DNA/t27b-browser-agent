@@ -15,3 +15,28 @@
   5. Good Time impact assessed.
 
 Sequence after M0: bootstrap -> `.t27` orchestration -> first browser E2E.
+
+## M0 close-out (2026-11-30)
+
+- Audit complete: `docs/EXTRACTION_AUDIT.md`, `audit/inventory.json`
+  (137 components from 4 areas, 22 flows), commits `25be2c5`, `c442774`,
+  `3109abe` on `main`.
+- Gates green: `make audit`, `make check-specs`, source worktree clean at
+  `4383ec94fa5b0e164d1a4c293f2b63398ea0407a`, no secret values in artifacts.
+
+## M1 gate — prepared, NOT executed (owner approval required)
+
+Remote `Trinity-S-AI-DNA/t27b-browser-agent` verified absent (GitHub API 404
+on 2026-11-30). On owner approval, the exact sequence:
+
+```sh
+gh repo create Trinity-S-AI-DNA/t27b-browser-agent --private \
+  --description ".t27-native AI browser agent: one real per-user browser, spec-first"
+git remote add origin git@github.com:Trinity-S-AI-DNA/t27b-browser-agent.git
+git push -u origin main   # main = 3109abe, CI workflow included
+gh run watch              # acceptance: CI green (builds t27c from upstream)
+```
+
+Acceptance: remote exists, `gh api repos/Trinity-S-AI-DNA/t27b-browser-agent --jq .default_branch` = `main`, remote HEAD = `3109abe`, CI green, no secrets pushed (audit artifacts carry env-var names only).
+
+Then M2 per `docs/M2_PLAN.md`.
