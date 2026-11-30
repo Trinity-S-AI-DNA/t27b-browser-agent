@@ -1,9 +1,10 @@
-.PHONY: audit check-specs m2-e2e help
+.PHONY: audit check-specs m2-e2e m3-click-e2e help
 
 help:
-	@echo "audit       - verify audit artifacts exist and are valid JSON"
-	@echo "check-specs - compile every .t27 spec under specs/"
-	@echo "m2-e2e      - run the M2 first end-to-end browser task (needs a local Chromium; set CHROME_BIN)"
+	@echo "audit         - verify audit artifacts exist and are valid JSON"
+	@echo "check-specs   - compile every .t27 spec under specs/"
+	@echo "m2-e2e        - run the M2 first end-to-end browser task (needs a local Chromium; set CHROME_BIN)"
+	@echo "m3-click-e2e  - run the M3 guard-by-place click task (needs a local Chromium; set CHROME_BIN)"
 
 audit:
 	@for f in audit/inventory*.json; do \
@@ -21,4 +22,13 @@ m2-e2e: check-specs
 	@t27c test-report specs/browser/open-read.t27 | tail -4
 	@t27c gen-ts specs/browser/open-read.t27 > specs/browser/open-read.gen.ts
 	@node services/browser-controller/run-m2.mjs
+
+# M3 guard-by-place click task (issue T27B_BROWSER_AGENT_M3_CLICK).
+# Same pattern as M2: regenerate the door from the spec first, so a stale
+# committed door fails loudly; then run both scenarios (positive click and
+# guard-negative) and write evidence under evidence/m3-click-guard/.
+m3-click-e2e: check-specs
+	@t27c test-report specs/browser/click.t27 | tail -4
+	@t27c gen-ts specs/browser/click.t27 > specs/browser/click.gen.ts
+	@node services/browser-controller/run-m3.mjs
 

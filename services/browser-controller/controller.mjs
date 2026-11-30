@@ -1,16 +1,21 @@
-// browser-controller: the M2 transport adapter ("t27-plumbing").
+// browser-controller: the M2/M3 transport adapter ("t27-plumbing").
 //
 // Role: carry one navigation and one read over CDP on loopback, nothing more.
 // It decides nothing. Every threshold it obeys is imported from the
-// generated door (specs/browser/open-read.gen.ts), which is emitted by
-// `t27c gen-ts` from specs/browser/open-read.t27. If a number appears here
-// that the spec also owns, that is a bug: fix the spec, not this file.
+// generated doors (specs/browser/open-read.gen.ts, specs/browser/click.gen.ts),
+// which are emitted by `t27c gen-ts` from the .t27 specs. If a number appears
+// here that a spec also owns, that is a bug: fix the spec, not this file.
 //
 // Loopback guardrail: the CDP endpoint is only ever the ws://127.0.0.1 URL
 // Chrome itself prints at launch (--remote-debugging-port=0 binds loopback).
 // This file never publishes the port and never speaks to a remote host.
 import { spawn } from 'node:child_process';
 import { READ_TIMEOUT_MS } from '../../specs/browser/open-read.gen.ts';
+import {
+    CLICK_TIMEOUT_MS,
+    NAVIGATION_TIMEOUT_MS,
+    ALLOWED_PLACE,
+} from '../../specs/browser/click.gen.ts';
 
 const DEVTOOLS_LISTEN_RE = /DevTools listening on (ws:\/\/127\.0\.0\.1:\d+\/devtools\/browser\/[\w-]+)/;
 
@@ -137,13 +142,102 @@ export async function runOpenRead({ chromeBin, userDataDir, url, log = () => {} 
         outcome.title = payload.title;
         outcome.text = payload.text;
         log({ event: 'read', title: payload.title, bytes: Buffer.byteLength(payload.text, 'utf8') });
-        return outcome;
+          if (screenshot) {
+              // Transport-level capture: the caller asked for proof pixels.
+              const shot = await cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);
+              outcome.screenshotBase64 = shot.data;
+              log({ event: 'screenshot', bytes: Buffer.byteLength(outcome.screenshotBase64, 'base64') });
+          }
+          return outcome;
     } finally {
         cdp.close();
         await cdp.send('Browser.close').catch(() => {});
         child.kill('SIGTERM');
         // Wait for the browser to release its profile directory before the
         // caller removes it, with a hard stop if it ignores SIGTERM.
+        await new Promise((resolve) => {
+            const exited = () => resolve();
+            child.once('exit', exited);
+            setTimeout(() => {
+                child.kill('SIGKILL');
+                child.once('exit', exited);
+            }, 3000).unref?.();
+        });
+    }
+}
+
+// Guard-by-place, transport-shaped: the ONLY thing this adapter can ever
+// click is the element resolved by the door's ALLOWED_PLACE selector on the
+// page it was told to navigate to. It takes no selector from its caller,
+// never clicks coordinates and never clicks a second element. If the
+// declared place resolves to nothing, no click happens at all
+// (elementFound: false) -- the task fails closed.
+export async function runPlaceClick({ chromeBin, userDataDir, url, log = () => {}, screenshot = false }) {
+    const { child, wsUrl } = await launchBrowser({ chromeBin, userDataDir, log });
+    const cdp = new Cdp(wsUrl);
+    const outcome = { place: ALLOWED_PLACE, elementFound: false, clicked: false };
+    try {
+        await cdp.connect();
+
+        const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+        const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+        log({ event: 'session_attached', targetId });
+
+        await cdp.send('Page.enable', {}, sessionId);
+        cdp.on('Page.loadEventFired', (msg) => {
+            if (msg.sessionId === sessionId) cdp.loadResolve?.();
+        });
+
+        const navStart = performance.now();
+        const loaded = new Promise((resolve) => { cdp.loadResolve = resolve; });
+        const navGuarded = withTimeout(loaded, NAVIGATION_TIMEOUT_MS, 'page load');
+        await cdp.send('Page.navigate', { url }, sessionId);
+        log({ event: 'navigated', url });
+        await navGuarded;
+        outcome.navigateMs = Math.round(performance.now() - navStart);
+
+        // Guard step 1: resolve the declared place, and only it.
+        const probe = await cdp.send('Runtime.evaluate', {
+            expression: `(() => { const el = document.querySelector(${JSON.stringify(ALLOWED_PLACE)}); return el ? 'found' : 'missing'; })()`,
+            returnByValue: true,
+        }, sessionId);
+        outcome.elementFound = probe.result.value === 'found';
+        log({ event: 'place_probe', place: ALLOWED_PLACE, elementFound: outcome.elementFound });
+        if (!outcome.elementFound) return outcome;
+
+        // Guard step 2: click exactly the resolved element, once.
+        const clickStart = performance.now();
+        const clicked = await withTimeout(cdp.send('Runtime.evaluate', {
+            expression: `(() => { const el = document.querySelector(${JSON.stringify(ALLOWED_PLACE)}); if (!el) return 'missing'; el.click(); return 'clicked'; })()`,
+            returnByValue: true,
+        }, sessionId), CLICK_TIMEOUT_MS, 'click');
+        outcome.clicked = clicked.result.value === 'clicked';
+        outcome.clickMs = Math.round(performance.now() - clickStart);
+        log({ event: 'clicked', place: ALLOWED_PLACE, clicked: outcome.clicked });
+
+        // Read the page back so the caller can verify the post-condition
+        // (the fixture sets its marker text as an effect of the click).
+        const readStart = performance.now();
+        const evaluated = await cdp.send('Runtime.evaluate', {
+            expression: 'JSON.stringify({ title: document.title, text: document.body.innerText })',
+            returnByValue: true,
+        }, sessionId);
+        const payload = JSON.parse(evaluated.result.value);
+        outcome.readMs = Math.round(performance.now() - readStart);
+        outcome.title = payload.title;
+        outcome.text = payload.text;
+        log({ event: 'read', title: payload.title, bytes: Buffer.byteLength(payload.text, 'utf8') });
+          if (screenshot) {
+              // Transport-level capture: the caller asked for proof pixels.
+              const shot = await cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);
+              outcome.screenshotBase64 = shot.data;
+              log({ event: 'screenshot', bytes: Buffer.byteLength(outcome.screenshotBase64, 'base64') });
+          }
+          return outcome;
+    } finally {
+        cdp.close();
+        await cdp.send('Browser.close').catch(() => {});
+        child.kill('SIGTERM');
         await new Promise((resolve) => {
             const exited = () => resolve();
             child.once('exit', exited);
