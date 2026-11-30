@@ -1,0 +1,93 @@
+module BrowserClick;
+
+// M3 first end-to-end browser task: click an element in a real browser
+// (loopback-only, host 127.0.0.1) with guard-by-place.  This spec owns every
+// threshold the browser-controller adapter may use.  The adapter is
+// transport-only plumbing ("t27-plumbing"): it carries CDP commands over
+// loopback and decides nothing.  Change a number here and the generated door
+// changes behavior; nothing in the adapter holds a copy.
+//
+// Scope limits (M3, issue T27B_BROWSER_AGENT_M3_CLICK):
+// loopback only, no external network, no guard bypass, no reels publish,
+// no multi-tenant, no Good Time interaction.
+//
+// The place allowlist: M3 traffic must target the declared place (a CSS
+// selector) on the loopback host.  The guard blocks any click whose target
+// is not in the allowlist; a guard miss means the task FAILED, not retried.
+//
+// Navigation (send -> load event) and one click round may not take longer
+// than these bounds; they are generous on purpose: a cold first launch of
+// the browser can spend seconds on profile initialization before the page
+// even loads.
+const CLICK_TIMEOUT_MS: u32 = 30000;
+const NAVIGATION_TIMEOUT_MS: u32 = 30000;
+const MAX_CLICKS: u32 = 3;
+
+// The fixture page the task must prove it actually clicked.  The page
+// served on the loopback host contains a single <button> with the marker
+// text; the guard ensures the click target matches the declared place.
+const FIXTURE_TITLE: str = "t27b M3 click fixture";
+const FIXTURE_MARKER: str = "M3-CLICK-OK";
+const ALLOWED_PLACE: str = "#confirm-button";
+
+// Success predicate: the task passed only when all three hold.  The
+// generated TypeScript door emits the constants above, not function bodies,
+// so the adapter applies this predicate mechanically from the emitted
+// constants and the compiler checks the logic here, with the tests below.
+fn on_click(url_allowed: bool, place_matched: bool, clicks_within_limit: bool) -> bool {
+    if (url_allowed == false) { return false; }
+    if (place_matched == false) { return false; }
+    return clicks_within_limit;
+}
+
+// Utility: limit the total number of clicks in one task.
+fn click_count_ok(n: u32) -> bool {
+    return n <= MAX_CLICKS;
+}
+
+// Utility: both bounds carry the same generous value on purpose; each side
+// of the adapter asks about its own phase against its own bound.
+fn click_timeout_ok(ms: u32) -> bool {
+    return ms <= CLICK_TIMEOUT_MS;
+}
+
+fn navigation_timeout_ok(ms: u32) -> bool {
+    return ms <= NAVIGATION_TIMEOUT_MS;
+}
+
+test place_is_allowed {
+    assert ALLOWED_PLACE == "#confirm-button";
+    assert on_click(true, true, true) == true;
+}
+
+test fixture_is_named {
+    assert FIXTURE_MARKER == "M3-CLICK-OK";
+    assert FIXTURE_TITLE == "t27b M3 click fixture";
+}
+
+test limits_hold {
+    assert click_count_ok(0) == true;
+    assert click_count_ok(MAX_CLICKS) == true;
+    assert click_count_ok(MAX_CLICKS + 1) == false;
+    assert click_timeout_ok(0) == true;
+    assert click_timeout_ok(CLICK_TIMEOUT_MS) == true;
+    assert click_timeout_ok(CLICK_TIMEOUT_MS + 1) == false;
+    assert navigation_timeout_ok(NAVIGATION_TIMEOUT_MS) == true;
+    assert navigation_timeout_ok(NAVIGATION_TIMEOUT_MS + 1) == false;
+}
+
+test predicate_requires_all {
+    assert on_click(true, true, true) == true;
+    assert on_click(false, true, true) == false;
+    assert on_click(true, false, true) == false;
+    assert on_click(true, true, false) == false;
+}
+
+test guard_blocks_unallowed_place {
+    // Wrong place, right host: still blocked by the guard.
+    assert on_click(true, false, true) == false;
+    // Right place, wrong host (external network): blocked first by the URL.
+    assert on_click(false, true, true) == false;
+    // Guard miss on both counts must never turn into a pass.
+    assert on_click(false, false, true) == false;
+}
