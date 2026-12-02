@@ -1,33 +1,64 @@
 # Отчёт: вертикальный срез t27b-browser-agent по слоям + как расширить бутылочное горлышко через .t27/t27b
 
-Дата: 2026-12-02. Живая проверка: `make audit` ok, `make check-specs` ok,
-`make m3-click-e2e` EXIT=0 (positive + guard-negative PASS, evidence
-`evidence/m3-click-guard/2026-12-02T02-36-55-757Z/`). Remote HEAD = local HEAD
-= `b3ff442`, CI green (run 46398681202).
+Дата: 2026-12-02 (обновлено после M1_GEN_LOGIC). Живая проверка: `make audit`
+ok, `make check-specs` ok, `make m2-e2e` EXIT=0 (evidence
+`evidence/m2-first-orchestration/2026-12-02T05-03-56-886Z/`),
+`make m3-click-e2e` EXIT=0 (positive + guard-negative PASS, `specDenies:true`,
+evidence `evidence/m3-click-guard/2026-12-02T05-04-32-070Z/`). Remote HEAD =
+local HEAD = `3abf77a`, CI green (run 46815557998).
+
+## Часть 0. Что изменилось с прошлой версии отчёта
+
+**M1_GEN_LOGIC — COMPLETE (локально).** Горлышко №1 снято:
+
+- `t27c gen-logic` — новый subcommand компилятора: эмитит ТОЛЬКО тела `fn`
+  спеки как ES-модуль (`click.logic.ts`, `open-read.logic.ts`); то же
+  `fn_body`-lowering, что у `gen-js`, константы, на которые ссылается тело,
+  — локальными биндингами через тот же `const_value`.
+- Ручные судьи УДАЛЕНЫ: `run-m2`/`run-m3` импортируют `on_comb`,
+  `within_limit`, `on_click`, `click_count_ok` из сгенерированных модулей.
+  В hand-written JS не осталось ни одного предиката.
+- Anti-drift доказан живьём: `MAX_CLICKS=0` в спеке → `click_count_ok(1)=false`
+  при нуле изменений в JS; `MAX_CLICKS=3` → `true`. Спека решает.
+- Guard-negative теперь доказывается в самом артефакте:
+  `on_click(true,false,true)===false` (`specDenies:true` в RESULT.json),
+  а не assert'ом в runner.
+
+**Новая находка о линии компилятора.** Upstream `Trinity-S-AI-DNA/t27` НЕ
+содержит коджен-стека (`gen-js`/`gen-ts`/`codegen_js.rs` отсутствуют): всё
+живёт в локальной ветке `vf-p0-ci-fix`, которая ahead на 8 538 коммитов
+поверх merge-base `359d21fb5` (upstream впереди на 33). Один коммит
+`gen-logic` в upstream не переносится. Решение владельца (2026-12-02):
+перенос коджен-стека в upstream — **отдельный эпик** (серия PR), не блокер
+для M2+.
 
 ## Часть 1. Слои вертикального среза (то, что реально доказано)
 
 ```text
 L5  evidence/     RESULT.json + RUN.log + screenshot + SHA256 + verdict
-L4  runner        run-m2.mjs / run-m3.mjs: fixtures, judge, evidence writer
+L4  runner        run-m2.mjs / run-m3.mjs: fixtures, evidence writer; СУДЬИ = generated
 L3  transport     controller.mjs: CDP over loopback, решает ничего
-L2  door          *.gen.ts: сгенерирован t27c gen-ts, ТОЛЬКО константы
-L1  spec          *.t27: пороги, allowlist, предикаты, тесты
-L0  compiler      t27c 0.5.2: check / test-report / gen-ts (gen-wasm НЕТ)
+L2  door          *.gen.ts (константы, gen-ts) + *.logic.ts (тела fn, gen-logic)
+L1  spec          *.t27: пороги, allowlist, предикаты, тесты — ЕДИНСТВЕННЫЙ источник решения
+L0  compiler      t27c 0.5.2+gen-logic: check / test-report / gen-ts / gen-logic (gen-wasm НЕТ)
 ```
 
 ### L1 — спека (.t27) — слой, который РЕШАЕТ
-`specs/browser/open-read.t27` (M2) и `click.t27` (M3) владеют каждым числом,
-которое использует адаптер: схема+хост (loopback-only), таймауты (30s),
-лимит кликов (3), лимит байтов (64KiB), маркер фикстуры, ALLOWED_PLACE.
-Предикат успеха (`on_comb`, `on_click`) написан как `fn` и проверен
-компилятором: 5 тестов, 5 pass, 0 vacuous, 19 runtime assert'ов
-(t27c test-report). Тест `guard_blocks_unallowed_place` фиксирует fail-closed.
+`specs/browser/open-read.t27` (M2) и `click.t27` (M3) владеют каждым числом
+и каждым решением: схема+хост (loopback-only), таймауты (30s), лимит кликов
+(3), лимит байтов (64KiB), маркер фикстуры, ALLOWED_PLACE, предикаты успеха
+(`on_comb`, `on_click`) и их guard-тесты. Компилятор: 5 тестов, 5 pass,
+0 vacuous, 19 runtime assert'ов (`t27c test-report`). Тест
+`guard_blocks_unallowed_place` фиксирует fail-closed. После M1 предикат не
+только проверен компилятором — он **исполняется рантаймом из генерата**.
 
-### L2 — дверь (генерат) — слой, который НЕ решает
-`t27c gen-ts` эмитит ТОЛЬКО константы (`fn_bodies_not_emitted: true` в
-RESULT.json). Логика предиката в рантайм НЕ попадает — компилятор доказал её
-в процесссе, но рантайм применяет её «механически» заново.
+### L2 — дверь (генерат) — слой, который НЕ решает сам по себе
+Два артефакта из одной спеки, регенерируются Makefile'ом каждый прогон
+(stale fails loudly):
+- `*.gen.ts` — `t27c gen-ts`: константы с типами (данные).
+- `*.logic.ts` — `t27c gen-logic`: тела `fn` (судья). Модуль
+  самодостаточен; именованный импорт несуществующей `fn` падает на
+  линковке модуля — громкий отказ вместо тихого дрейфа.
 
 ### L3 — транспорт (t27-plumbing) — слой, который ПЕРЕНОСИТ
 `controller.mjs`: spawn Chromium (--remote-debugging-port=0, loopback),
@@ -36,39 +67,42 @@ Runtime.evaluate (probe места, клик, read-back), Page.captureScreenshot
 Guard-by-place конструктивный: адаптер физически не может кликнуть ничего,
 кроме селектора из двери; элемента нет → ноль кликов, задача FAILED.
 
-### L4 — runner — слой, который СУДИТ И ЗАПИСЫВАЕТ
-`run-m3.mjs`: два loopback-фикстуры (positive: клик ставит маркер как
-реальный DOM-эффект; negative: места нет → guardBlocked), механические
-судьи `judgePositive`/`judgeNegative` (зеркало спечных предикатов),
-запись evidence с SHA256 спеки и дверей, тайминг каждой фазы, verdict.
+### L4 — runner — слой, который НАБЛЮДАЕТ И ЗАПИСЫВАЕТ
+`run-m2.mjs`/`run-m3.mjs`: loopback-фикстуры (positive: клик ставит маркер
+как реальный DOM-эффект; negative: места нет → guardBlocked), запись
+evidence с SHA256 спеки/дверей/логики, тайминг фаз. Runner наблюдает факты
+(элемент найден, клик прошёл, маркер появился) — **что они значат, решает
+спека через сгенерированного судью**. `judgeNegative` требует
+`specDenies === true`: fail-closed доказан генератом, не кодом runner.
 
 ### L5 — evidence — слой, который ДОКАЗЫВАЕТ
-`RESULT.json`: spec commit + sha256, двери + sha256, версии инструментов
-(t27c 0.5.2, node 22), CDP-трейс, тайминги, проверки, verdict.
-`RUN.log` — построчный JSON-трейс. Скриншот — пиксели-доказательство.
+`RESULT.json`: spec commit + sha256, двери + logic-модули + sha256,
+`generated_by: t27c gen-logic`, версии инструментов, CDP-трейс, тайминги,
+проверки, verdict. `RUN.log` — построчный JSON-трейс. Скриншот —
+пиксели-доказательство.
 
-### L0 — компилятор — СУСОЙ ВСЕЙ ПИРАМИДЫ (см. Часть 2)
+### L0 — компилятор — питание пирамиды
+`t27c 0.5.2 + gen-logic` (локальный коммит `9bcc73954`). Умеет: `check`,
+`test-report`, `gen-ts`, `gen-js`, `gen-logic`. Не умеет: `gen-wasm`,
+событийную грамматику, многошаговые спеки (см. Часть 2).
 
 Замеченный дефект слоя L3 (найден и исправлен 2026-12-02): в `runOpenRead`
 ветка `if (screenshot)` использовала переменную, которой не было в сигнатуре —
-живой вызов падал с `ReferenceError: screenshot is not defined` (M2-путь был
-сломан с момента добавления блока скриншота). Исправлено добавлением
-`screenshot = false` в сигнатуру; `make m2-e2e` перезапущен живьём — EXIT=0,
-свежее evidence `evidence/m2-first-orchestration/2026-12-02T02-39-58-756Z/`.
+живой вызов падал с `ReferenceError: screenshot is not defined`. Исправлено
+добавлением `screenshot = false` в сигнатуру; `make m2-e2e` перезапущен
+живьём — EXIT=0.
 
-## Часть 2. Бутылочное горлышко — t27c
+## Часть 2. Бутылочное горлышко — t27c (остаточное)
 
-Доказанное: срез `spec → check → gen-ts → transport → evidence` работает
-для 2 действий (read, click) из 11 инструментов браузера. Горлышко — не
-адаптер и не браузер, а **генеративная мощность t27c**:
+Доказанное: срез `spec → check → gen-ts + gen-logic → transport → evidence`
+работает для 2 действий (read, click) из 11 инструментов браузера. Из четырёх
+пунктов горлышка один закрыт, три осталось:
 
-1. **`gen-ts` не эмитит тела `fn`.** Спека решает только декларативно
-   (константы); предикат успеха в рантайме дублируется вручную в JS
-   (judge-функции). Это осознанное дублирование и главный риск дрейфа:
-   спека и runner могут разойтись молча.
-2. **`gen-wasm` отсутствует** (проверено перечислением subcommand'ов
-   v0.5.2). Отсюда BLOCKED_T27C_WASM: guard не может жить в компилируемом
-   модуле с API `decide(place, observation) -> { action, reason, timeoutMs }`.
+1. ~~`gen-ts` не эмитит тела `fn`~~ — **ЗАКРЫТО (M1)**: `gen-logic` эмитит
+   судью; ручное дублирование удалено; anti-drift доказан.
+2. **`gen-wasm` отсутствует** (проверено перечислением subcommand'ов).
+   BLOCKED_T27C_WASM: guard не может жить в компилируемом модуле с API
+   `decide(place, observation) -> { action, reason, timeoutMs }`.
 3. **Нет событийной грамматики.** .t27 умеет «константа + чистая fn + тест»,
    но не умеет «на событие X при условии Y выполни Z в границах T» — а
    браузер по природе событийный (load, click, input, console, network,
@@ -77,18 +111,23 @@ Guard-by-place конструктивный: адаптер физически �
    правил в спеке нет (в audit §5 они уже спроектированы: turn-loop,
    tool-call, spend-cap — не портированы).
 
+Инфраструктурное горлышко: коджен-стек существует только в локальной линии
+t27 (8538 коммитов ahead); upstream-перенос — отдельный эпик (решение
+владельца).
+
 ## Часть 3. Предложения: расширить горлышко через .t27/t27b
 
-### П1. Компилятор первым (по твоему же приказу)
-- `t27c gen-logic`: эмитить тела `fn` (как `.logic.ts` в t27-logic.mjs из
-  источника, 358 loc — паттерн уже существует) → runner импортирует предикат
-  из двери, JS-дублирование судьи умирает. Приёмка: run-m3 без собственных
-  сравнений, e2e зелёный, verdict из двери.
+### П1. Компилятор первым (по приказу владельца)
+- ~~`t27c gen-logic`~~ — **ВЫПОЛНЕНО (M1, 2026-12-02)**. Приёмка закрыта:
+  run-m2/run-m3 без собственных сравнений, оба e2e зелёные, verdict из
+  генерата, anti-drift доказан.
 - `t27c gen-wasm`: `decide(place, observation)` как WASM-модуль, контроллер
   только грузит модуль и исполняет единственное разрешённое действие.
   Приёмка: deny-решение принято ТОЛЬКО в wasm (трейс это фиксирует).
+- Эпик «коджен-стек → upstream»: серия PR gen-js → gen-ts → gen-logic в
+  Trinity-S-AI-DNA/t27 (решение владельца 2026-12-02).
 
-### П2. Событийная грамматика в .t27 (ключ к «настроить события для разработки сайтов и приложений»)
+### П2. Событийная грамматика в .t27 — M2, следующий milestone (ключ к «настроить события для разработки сайтов и приложений»)
 Добавить в язык конструкцию вида:
 
 ```t27
@@ -106,7 +145,7 @@ side-effect-действия = ошибка компиляции (fail-closed п
 childList-мутации через `Runtime.evaluate`-наблюдатель. Транспорт остаётся
 plumbing: он доставляет событие, дверь решает.
 
-### П3. dev-loop.t27 — события для разработки сайтов и приложений
+### П3. dev-loop.t27 — события для разработки сайтов и приложений (M3)
 Прямое применение событийной грамматики: спека, описывающая цикл разработки
 локального сайта/приложения:
 
@@ -130,20 +169,31 @@ diff в допуске           -> verdict PASS -> evidence/<ts>/
 `screenshot.t27`, `ask-permission.t27` (арифметика 5-минутного окна —
 audit §5), `turn-loop.t27` (MAX_STEPS=8 + дедлайн как константы спеки).
 
-### П5. Порядок работ (M4+, один issue = один артефакт)
-1. `t27c gen-logic` (снимает дублирование судьи) — малый, размораживает всё.
-2. Событийная грамматика в t27c (parse + check) без рантайма.
-3. `dev-loop.t27` + runner: watch/reload/probe/screenshot/diff/evidence.
-4. `gen-wasm` + decide(): закрыть BLOCKED_T27C_WASM, перегенерить M3 evidence.
-5. Портирование остальных браузерных спек (П4) поверх готовой грамматики.
+### П5. Порядок работ (один issue = один артефакт)
+1. ~~`t27c gen-logic`~~ — **DONE (M1)**.
+2. Событийная грамматика в t27c (parse + check) без рантайма — **M2, NEXT**.
+3. `dev-loop.t27` + runner: watch/reload/probe/screenshot/diff/evidence — M3.
+4. `gen-wasm` + decide(): закрыть BLOCKED_T27C_WASM, перегенерить M3 evidence — M4.
+5. Портирование остальных браузерных спек (П4) поверх готовой грамматики — M5.
+6. Эпик «коджен-стек → upstream» — параллельно, по решению владельца.
 
 ## Часть 4. Статус
 
 | Слой | Статус | Доказательство |
 |---|---|---|
-| L0 t27c | ГОЛОДНЫЙ (горлышко) | нет gen-wasm/gen-logic; REPORT_M3_WASM.md |
+| L0 t27c | gen-logic LIVE, gen-wasm ОТСУТСТВУЕТ | `9bcc73954` (локально); REPORT_M3_WASM.md |
 | L1 spec | PASSED | test-report 5/5, check 0 err |
-| L2 door | PASSED (константы) | click.gen.ts, fn_bodies_not_emitted |
+| L2 door+logic | PASSED (константы + тела fn) | click.gen.ts + click.logic.ts, __NOT_EMITTED__=[] |
 | L3 transport | PASSED | m3-click-e2e EXIT=0 live 2026-12-02 |
-| L4 runner | PASSED | RESULT.json verdict PASS x2 |
+| L4 runner | PASSED, судьи = generated | RESULT.json verdict PASS x2, specDenies:true |
 | L5 evidence | PASSED | sha256 + трейс + скриншот на диске |
+
+| M1 DoD | Статус | Доказательство |
+|---|---|---|
+| GEN_LOGIC | LIVE | 4 fn эмитятся, __NOT_EMITTED__=[] |
+| MANUAL_JUDGE | REMOVED | run-m2/run-m3 импортируют судью из logic-модулей |
+| E2E | GREEN | m2 2026-12-02T05-03-56-886Z, m3 2026-12-02T05-04-32-070Z |
+| ANTI_DRIFT | PROVEN | MAX_CLICKS=0 → click_count_ok(1)=false, JS не менялся |
+| CI | GREEN | run 46815557998, HEAD 3abf77a |
+| AGENTS_MD goal-state | BLOCKED (approval) | дважды timed out; не ретраилось |
+| UPSTREAM_PUSH | ЭПИК (решение владельца) | lineage: 8538 vs 33, коджен-стека в upstream нет |
