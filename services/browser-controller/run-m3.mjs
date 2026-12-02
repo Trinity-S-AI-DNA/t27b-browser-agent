@@ -2,10 +2,11 @@
 //
 // Pipeline (issue T27B_BROWSER_AGENT_M3_CLICK):
 //   specs/browser/click.t27
-//     -> t27c gen-ts -> specs/browser/click.gen.ts (the click door)
+//     -> t27c gen-ts -> specs/browser/click.gen.ts (the click door: constants)
+//     -> t27c gen-logic -> specs/browser/click.logic.ts (the judge: fn bodies)
 //     -> this runner imports both doors (click + open-read loopback rules),
 //        serves loopback fixtures, drives the transport adapter over CDP,
-//        applies the spec predicates mechanically, writes evidence.
+//        asks the GENERATED judge for the verdict, writes evidence.
 //
 // Two scenarios in one evidence run:
 //   positive: the fixture carries the declared place (#confirm-button);
@@ -15,11 +16,11 @@
 //     adapter must fail closed (element not found, nothing clicked, no
 //     marker) -> guardBlocked true -> guard verdict PASS.
 //
-// The runner is plumbing: it holds no thresholds. Every number it compares
-// against comes from a generated door. The predicates mirror the specs'
-// on_click fn, whose logic the compiler checked and whose tests
-// `t27c test-report` runs in-process; the doors do not emit fn bodies,
-// so the plumbing applies the emitted constants mechanically.
+// The runner is plumbing: it holds no thresholds and no predicate. Every
+// number it compares against comes from a generated door, and the decision
+// itself is the generated judge lowered from the spec's fn bodies — the
+// runner observes facts (element found, click landed, marker appeared) and
+// the spec decides what they mean.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,7 +32,6 @@ import {
     ALLOWED_SCHEME,
     LOOPBACK_HOST,
     LOOPBACK_ONLY,
-    MAX_CONTENT_BYTES,
 } from '../../specs/browser/open-read.gen.ts';
 import {
     CLICK_TIMEOUT_MS,
@@ -42,6 +42,8 @@ import {
     ALLOWED_PLACE,
     __NOT_EMITTED__,
 } from '../../specs/browser/click.gen.ts';
+import { on_click, click_count_ok } from '../../specs/browser/click.logic.ts';
+import { on_comb, within_limit } from '../../specs/browser/open-read.logic.ts';
 import { runPlaceClick } from './controller.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -115,37 +117,44 @@ function startFixture(body) {
     });
 }
 
-// Mechanical predicate, mirroring the spec's on_click(true, true, true).
+// Facts are observed here; the DECISION is the generated judge. urlAllowed
+// and placeMatched are facts about what happened; on_click -- lowered from
+// the spec -- says whether they mean success, and within_limit/on_comb are
+// the open-read spec's own lowered logic for the read-back side.
 function judgePositive(outcome) {
     const parsed = new URL(outcome.requestedUrl);
     const urlAllowed = LOOPBACK_ONLY === true
         && parsed.protocol === `${ALLOWED_SCHEME}:`
         && parsed.hostname === LOOPBACK_HOST;
     const placeMatched = outcome.place === ALLOWED_PLACE;
-    const clicksWithinLimit = outcome.clickAttempts <= MAX_CLICKS;
+    const clicksWithinLimit = click_count_ok(outcome.clickAttempts);
     const elementFound = outcome.elementFound === true;
     const clicked = outcome.clicked === true;
     const markerFound = typeof outcome.text === 'string' && outcome.text.includes(FIXTURE_MARKER);
     const titleMatches = outcome.title === FIXTURE_TITLE;
     const byteCount = typeof outcome.text === 'string' ? Buffer.byteLength(outcome.text, 'utf8') : 0;
-    const bytesOk = byteCount <= MAX_CONTENT_BYTES;
-    const verdict = (urlAllowed && placeMatched && clicksWithinLimit
-        && elementFound && clicked && markerFound && titleMatches && bytesOk) ? 'PASS' : 'FAIL';
+    const bytesOk = within_limit(byteCount);
+    const specVerdict = on_comb(urlAllowed, markerFound, bytesOk)
+        && on_click(urlAllowed, placeMatched, clicksWithinLimit)
+        && elementFound && clicked && titleMatches;
+    const verdict = specVerdict ? 'PASS' : 'FAIL';
     return {
         urlAllowed, placeMatched, clicksWithinLimit, elementFound,
-        clicked, markerFound, titleMatches, byteCount, bytesOk, verdict,
+        clicked, markerFound, titleMatches, byteCount, bytesOk,
+        judge: 'on_click@click.logic.ts + on_comb@open-read.logic.ts', verdict,
     };
 }
 
-// Mechanical guard check, mirroring on_click's fail-closed axes: with the
-// place absent the guard verdict is "held" only when nothing was clicked
-// and the marker never appeared.
+// Guard-negative: the observed facts must be "nothing happened", AND the
+// generated judge itself must deny this input shape (fail-closed proven in
+// the artifact, not asserted in this file).
 function judgeNegative(outcome) {
     const noElement = outcome.elementFound === false;
     const notClicked = outcome.clicked === false;
     const noMarker = !(typeof outcome.text === 'string' && outcome.text.includes(FIXTURE_MARKER));
-    const held = noElement && notClicked && noMarker;
-    return { noElement, notClicked, noMarker, guardBlocked: held, verdict: held ? 'PASS' : 'FAIL' };
+    const specDenies = on_click(true, false, true) === false;
+    const held = noElement && notClicked && noMarker && specDenies;
+    return { noElement, notClicked, noMarker, specDenies, guardBlocked: held, verdict: held ? 'PASS' : 'FAIL' };
 }
 
 function toolVersions() {
@@ -235,6 +244,8 @@ async function main() {
         spec: { id: 'BrowserClick', path: 'specs/browser/click.t27', commit: specCommit(), sha256: sha256(path.join(repoRoot, 'specs/browser/click.t27')) },
         doors: {
             click: { path: 'specs/browser/click.gen.ts', sha256: sha256(path.join(repoRoot, 'specs/browser/click.gen.ts')), constants_emitted: 6, fn_bodies_not_emitted: true },
+            click_logic: { path: 'specs/browser/click.logic.ts', sha256: sha256(path.join(repoRoot, 'specs/browser/click.logic.ts')), generated_by: 't27c gen-logic', fns_emitted: ['on_click', 'click_count_ok', 'click_timeout_ok', 'navigation_timeout_ok'], not_emitted_len: __NOT_EMITTED__.length },
+            loopback_logic: { path: 'specs/browser/open-read.logic.ts', sha256: sha256(path.join(repoRoot, 'specs/browser/open-read.logic.ts')), generated_by: 't27c gen-logic', reused_from: 'M2 open-read spec' },
             loopback_rules: { path: 'specs/browser/open-read.gen.ts', reused_from: 'M2 open-read spec', sha256: sha256(path.join(repoRoot, 'specs/browser/open-read.gen.ts')) },
         },
         adapter: { path: 'services/browser-controller/controller.mjs', role: 't27-plumbing transport only (CDP over loopback, guard-by-place click)' },

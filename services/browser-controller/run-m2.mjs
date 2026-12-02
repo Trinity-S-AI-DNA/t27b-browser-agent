@@ -2,16 +2,16 @@
 //
 // Pipeline (issue T27B_BROWSER_AGENT_M2_FIRST_ORCHESTRATION):
 //   specs/browser/open-read.t27
-//     -> t27c gen-ts -> specs/browser/open-read.gen.ts (the door)
-//     -> this runner imports the door, serves a loopback fixture page,
+//     -> t27c gen-ts -> specs/browser/open-read.gen.ts (the door: constants)
+//     -> t27c gen-logic -> specs/browser/open-read.logic.ts (the judge: fns)
+//     -> this runner imports both, serves a loopback fixture page,
 //        drives services/browser-controller/controller.mjs over CDP,
-//        applies the spec predicate mechanically, writes evidence.
+//        asks the GENERATED judge for the verdict, writes evidence.
 //
-// The runner is plumbing: it holds no thresholds. Every number it compares
-// against comes from the generated door. The predicate mirrors the spec's
-// on_comb fn, whose logic the compiler checked and whose tests
-// `t27c test-report` runs in-process; the door does not emit fn bodies,
-// so the plumbing applies the emitted constants mechanically.
+// The runner is plumbing: it holds no thresholds and no predicate. Every
+// number comes from the generated door; the decision comes from the
+// generated judge lowered from the spec's fn bodies. The runner observes
+// facts; the spec decides what they mean.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +26,7 @@ import {
     FIXTURE_MARKER,
     __NOT_EMITTED__,
 } from '../../specs/browser/open-read.gen.ts';
+import { on_comb, within_limit } from '../../specs/browser/open-read.logic.ts';
 import { runOpenRead } from './controller.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -105,7 +106,8 @@ async function main() {
     server.close();
     fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
 
-    // Mechanical application of the spec predicate from door constants only.
+    // Facts observed here; the DECISION is the generated judge (on_comb,
+    // within_limit -- lowered from the spec's fn bodies).
     const parsed = new URL(url);
     const urlAllowed = LOOPBACK_ONLY === true
         && parsed.protocol === `${ALLOWED_SCHEME}:`
@@ -114,9 +116,10 @@ async function main() {
     const titleMatches = outcome.title === FIXTURE_TITLE;
     const byteCount = Buffer.byteLength(outcome.text, 'utf8');
     const bodyBytes = Buffer.byteLength(body, 'utf8');
-    const bytesOk = byteCount <= MAX_CONTENT_BYTES;
-    const verdict = urlAllowed && markerFound && bytesOk ? 'PASS' : 'FAIL';
-    log({ event: 'predicate', urlAllowed, markerFound, titleMatches, byteCount, bytesOk, verdict });
+    const bytesOk = within_limit(byteCount);
+    const specVerdict = on_comb(urlAllowed, markerFound, bytesOk) && titleMatches;
+    const verdict = specVerdict ? 'PASS' : 'FAIL';
+    log({ event: 'predicate', urlAllowed, markerFound, titleMatches, byteCount, bytesOk, judge: 'on_comb@open-read.logic.ts', verdict });
 
     await writeEvidence({
         url,
@@ -155,6 +158,12 @@ async function writeEvidence(result) {
             generated_by: 't27c gen-ts (t27c 0.5.2)',
             constants_emitted: 7,
             fn_bodies_not_emitted: true,
+        },
+        logic: {
+            path: 'specs/browser/open-read.logic.ts',
+            generated_by: 't27c gen-logic',
+            fns: ['on_comb', 'within_limit'],
+            judge: 'generated module, not hand-written',
         },
         adapter: {
             path: 'services/browser-controller/controller.mjs',

@@ -26,10 +26,11 @@ const MAX_CONTENT_BYTES: u32 = 65536;
 const FIXTURE_TITLE: str = "t27b M2 open-read fixture";
 const FIXTURE_MARKER: str = "M2-OPEN-READ-OK";
 
-// Success predicate: the task passed only when all three hold. The generated
-// TypeScript door emits the constants above, not function bodies, so the
-// adapter applies this predicate mechanically from the emitted constants and
-// the compiler checks the logic here, with the tests below.
+// Success predicate: the task passed only when all three hold. The
+// generated TypeScript door emits the constants; `t27c gen-logic` emits
+// this fn (and within_limit below) as the runtime judge the runner
+// imports -- the decision lives in the generated module, not in hand-
+// written JS. The compiler checks the logic here, with the tests below.
 fn on_comb(url_allowed: bool, marker_found: bool, bytes_ok: bool) -> bool {
     if (url_allowed == false) { return false; }
     if (marker_found == false) { return false; }

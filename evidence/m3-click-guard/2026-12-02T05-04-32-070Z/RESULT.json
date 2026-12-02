@@ -1,0 +1,255 @@
+{
+  "task": "browser-click-guard",
+  "milestone": "M3",
+  "issue": "T27B_BROWSER_AGENT_M3_CLICK",
+  "spec": {
+    "id": "BrowserClick",
+    "path": "specs/browser/click.t27",
+    "commit": "9948248a1ccbb0ef034c3071ea3b71bfc6cb8cfe",
+    "sha256": "112691384bd70f7a0797a12d15c26aa85b2c67622f13e05bb4ee35bb0082f5ef"
+  },
+  "doors": {
+    "click": {
+      "path": "specs/browser/click.gen.ts",
+      "sha256": "0dcec75cbeaf58f3cf3d9fa75e89ec0ebcfdb9fd020a9fbf1e1101d75422d4ec",
+      "constants_emitted": 6,
+      "fn_bodies_not_emitted": true
+    },
+    "click_logic": {
+      "path": "specs/browser/click.logic.ts",
+      "sha256": "9e3a1cc7ecfd0b57a9116c633bbc23673601d14f94a5dde2d4acac11f98cd4e2",
+      "generated_by": "t27c gen-logic",
+      "fns_emitted": [
+        "on_click",
+        "click_count_ok",
+        "click_timeout_ok",
+        "navigation_timeout_ok"
+      ],
+      "not_emitted_len": 0
+    },
+    "loopback_logic": {
+      "path": "specs/browser/open-read.logic.ts",
+      "sha256": "854157b9a7a284dd21f1770415846e2a41f232ecddf38985497e7970c7f65154",
+      "generated_by": "t27c gen-logic",
+      "reused_from": "M2 open-read spec"
+    },
+    "loopback_rules": {
+      "path": "specs/browser/open-read.gen.ts",
+      "reused_from": "M2 open-read spec",
+      "sha256": "886c0a2aeef38ab5356069a5315beedd7fbcd6656b33427309d513b70541686f"
+    }
+  },
+  "adapter": {
+    "path": "services/browser-controller/controller.mjs",
+    "role": "t27-plumbing transport only (CDP over loopback, guard-by-place click)"
+  },
+  "tools": {
+    "t27c": "t27c 0.5.2\nbuild 0 commit unknown",
+    "node": "v22.22.0"
+  },
+  "positive": {
+    "url": "http://127.0.0.1:51360/",
+    "action": {
+      "place": "#confirm-button",
+      "element_found": true,
+      "clicked": true,
+      "click_attempts": 1,
+      "navigate_ms": 470,
+      "click_ms": 86,
+      "read_ms": 28,
+      "title": "t27b M3 click fixture",
+      "byte_count": 39,
+      "screenshot": "screen-after-click.png"
+    },
+    "checks": {
+      "urlAllowed": true,
+      "placeMatched": true,
+      "clicksWithinLimit": true,
+      "elementFound": true,
+      "clicked": true,
+      "markerFound": true,
+      "titleMatches": true,
+      "byteCount": 39,
+      "bytesOk": true,
+      "judge": "on_click@click.logic.ts + on_comb@open-read.logic.ts",
+      "verdict": "PASS"
+    },
+    "verdict": "PASS"
+  },
+  "guard_negative": {
+    "url": "http://127.0.0.1:51396/",
+    "action": {
+      "place": "#confirm-button",
+      "element_found": false,
+      "clicked": false,
+      "click_attempts": 0
+    },
+    "checks": {
+      "noElement": true,
+      "notClicked": true,
+      "noMarker": true,
+      "specDenies": true,
+      "guardBlocked": true,
+      "verdict": "PASS"
+    },
+    "verdict": "PASS"
+  },
+  "verdict": "PASS",
+  "loopback_only": true,
+  "external_network": "none",
+  "good_time_touched": false,
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-02T05:04:32.120Z",
+  "trace": [
+    {
+      "at": "2026-12-02T05:04:23.008Z",
+      "event": "chrome_bin",
+      "path": "/Users/playra/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+    },
+    {
+      "at": "2026-12-02T05:04:23.011Z",
+      "event": "door_loaded",
+      "not_emitted_len": 0,
+      "click_timeout_ms": 30000,
+      "navigation_timeout_ms": 30000,
+      "max_clicks": 3,
+      "allowed_place": "#confirm-button"
+    },
+    {
+      "at": "2026-12-02T05:04:23.604Z",
+      "event": "tools",
+      "t27c": "t27c 0.5.2\nbuild 0 commit unknown",
+      "node": "v22.22.0",
+      "spec_commit": "9948248a1ccbb0ef034c3071ea3b71bfc6cb8cfe"
+    },
+    {
+      "at": "2026-12-02T05:04:23.614Z",
+      "event": "fixture_up",
+      "scenario": "positive",
+      "url": "http://127.0.0.1:51360/"
+    },
+    {
+      "at": "2026-12-02T05:04:26.022Z",
+      "event": "browser_launched",
+      "cdp": "ws://127.0.0.1:51377/devtools/browser/b9a0ea02-af18-48e6-9912-39edc7ad1470"
+    },
+    {
+      "at": "2026-12-02T05:04:27.627Z",
+      "event": "session_attached",
+      "targetId": "849C47D19E0396FC187E32D72591D31B"
+    },
+    {
+      "at": "2026-12-02T05:04:27.748Z",
+      "event": "fixture_hit",
+      "method": "GET",
+      "url": "/",
+      "remote": "127.0.0.1"
+    },
+    {
+      "at": "2026-12-02T05:04:27.794Z",
+      "event": "navigated",
+      "url": "http://127.0.0.1:51360/"
+    },
+    {
+      "at": "2026-12-02T05:04:28.268Z",
+      "event": "fixture_hit",
+      "method": "GET",
+      "url": "/favicon.ico",
+      "remote": "127.0.0.1"
+    },
+    {
+      "at": "2026-12-02T05:04:28.366Z",
+      "event": "place_probe",
+      "place": "#confirm-button",
+      "elementFound": true
+    },
+    {
+      "at": "2026-12-02T05:04:28.452Z",
+      "event": "clicked",
+      "place": "#confirm-button",
+      "clicked": true
+    },
+    {
+      "at": "2026-12-02T05:04:28.481Z",
+      "event": "read",
+      "title": "t27b M3 click fixture",
+      "bytes": 39
+    },
+    {
+      "at": "2026-12-02T05:04:29.134Z",
+      "event": "screenshot",
+      "bytes": 9542
+    },
+    {
+      "at": "2026-12-02T05:04:29.500Z",
+      "event": "predicate_positive",
+      "urlAllowed": true,
+      "placeMatched": true,
+      "clicksWithinLimit": true,
+      "elementFound": true,
+      "clicked": true,
+      "markerFound": true,
+      "titleMatches": true,
+      "byteCount": 39,
+      "bytesOk": true,
+      "judge": "on_click@click.logic.ts + on_comb@open-read.logic.ts",
+      "verdict": "PASS"
+    },
+    {
+      "at": "2026-12-02T05:04:29.502Z",
+      "event": "screenshot_captured",
+      "bytes": 9542
+    },
+    {
+      "at": "2026-12-02T05:04:29.515Z",
+      "event": "fixture_up",
+      "scenario": "guard-negative",
+      "url": "http://127.0.0.1:51396/"
+    },
+    {
+      "at": "2026-12-02T05:04:30.298Z",
+      "event": "browser_launched",
+      "cdp": "ws://127.0.0.1:51403/devtools/browser/6f1d29d1-8df1-4010-8c2d-cc6d44e29a19"
+    },
+    {
+      "at": "2026-12-02T05:04:31.515Z",
+      "event": "session_attached",
+      "targetId": "A9066655358031931357560EF2E4FF4D"
+    },
+    {
+      "at": "2026-12-02T05:04:31.619Z",
+      "event": "fixture_hit",
+      "method": "GET",
+      "url": "/",
+      "remote": "127.0.0.1"
+    },
+    {
+      "at": "2026-12-02T05:04:31.648Z",
+      "event": "navigated",
+      "url": "http://127.0.0.1:51396/"
+    },
+    {
+      "at": "2026-12-02T05:04:31.907Z",
+      "event": "fixture_hit",
+      "method": "GET",
+      "url": "/favicon.ico",
+      "remote": "127.0.0.1"
+    },
+    {
+      "at": "2026-12-02T05:04:31.917Z",
+      "event": "place_probe",
+      "place": "#confirm-button",
+      "elementFound": false
+    },
+    {
+      "at": "2026-12-02T05:04:32.069Z",
+      "event": "predicate_negative",
+      "noElement": true,
+      "notClicked": true,
+      "noMarker": true,
+      "specDenies": true,
+      "guardBlocked": true,
+      "verdict": "PASS"
+    }
+  ]
+}

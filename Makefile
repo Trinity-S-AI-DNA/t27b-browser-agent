@@ -17,18 +17,24 @@ check-specs:
 	@echo "specs ok"
 
 # M2 first end-to-end task (issue T27B_BROWSER_AGENT_M2_FIRST_ORCHESTRATION).
-# Regenerates the door from the spec, so a stale committed door fails loudly.
+# Regenerates the door AND the logic judge from the spec, so a stale
+# committed artifact fails loudly.
 m2-e2e: check-specs
 	@t27c test-report specs/browser/open-read.t27 | tail -4
 	@t27c gen-ts specs/browser/open-read.t27 > specs/browser/open-read.gen.ts
+	@t27c gen-logic specs/browser/open-read.t27 > specs/browser/open-read.logic.ts
 	@node services/browser-controller/run-m2.mjs
 
 # M3 guard-by-place click task (issue T27B_BROWSER_AGENT_M3_CLICK).
-# Same pattern as M2: regenerate the door from the spec first, so a stale
-# committed door fails loudly; then run both scenarios (positive click and
-# guard-negative) and write evidence under evidence/m3-click-guard/.
+# Same pattern as M2: regenerate the door (constants) and the logic module
+# (fn bodies) from the spec first, so a stale committed artifact fails
+# loudly; then run both scenarios (positive click and guard-negative) and
+# write evidence under evidence/m3-click-guard/. The verdict comes from the
+# generated judge, never from hand-written JS.
 m3-click-e2e: check-specs
 	@t27c test-report specs/browser/click.t27 | tail -4
 	@t27c gen-ts specs/browser/click.t27 > specs/browser/click.gen.ts
+	@t27c gen-logic specs/browser/click.t27 > specs/browser/click.logic.ts
+	@t27c gen-logic specs/browser/open-read.t27 > specs/browser/open-read.logic.ts
 	@node services/browser-controller/run-m3.mjs
 

@@ -30,10 +30,11 @@ const FIXTURE_TITLE: str = "t27b M3 click fixture";
 const FIXTURE_MARKER: str = "M3-CLICK-OK";
 const ALLOWED_PLACE: str = "#confirm-button";
 
-// Success predicate: the task passed only when all three hold.  The
-// generated TypeScript door emits the constants above, not function bodies,
-// so the adapter applies this predicate mechanically from the emitted
-// constants and the compiler checks the logic here, with the tests below.
+// Success predicate: the task passed only when all three hold. The
+// generated TypeScript door emits the constants; `t27c gen-logic` emits
+// this fn (and the utilities below) as the runtime judge the runner
+// imports -- the decision lives in the generated module, not in hand-
+// written JS. The compiler checks the logic here, with the tests below.
 fn on_click(url_allowed: bool, place_matched: bool, clicks_within_limit: bool) -> bool {
     if (url_allowed == false) { return false; }
     if (place_matched == false) { return false; }
