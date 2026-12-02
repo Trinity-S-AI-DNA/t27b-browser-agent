@@ -1,0 +1,131 @@
+module BrowserEvents;
+
+// M2 event grammar, first end-to-end spec: a reactive browser task stated
+// as `on <event> when <guard> do <action> within <bound>`. This spec owns
+// every rule the browser-controller runtime may follow; the runtime is
+// transport-only plumbing: CDP delivers the event, the spec decides.
+//
+// Scope limits (M2, event grammar slice):
+// loopback only, no external network, no guard bypass, no multi-tenant.
+// The event allowlist lives in the compiler (t27c parse_events_block):
+// load, console, network_fail, dom_mutation, dialog, navigation.
+// An event outside the allowlist is a PARSE error, not runtime silence.
+
+const NAVIGATION_TIMEOUT_MS: u32 = 30000;
+const MAX_DOM_MUTATIONS: u32 = 8;
+
+// The fixture page the runtime observes.
+const FIXTURE_TITLE: str = "t27b M2 events fixture";
+const FIXTURE_MARKER: str = "M2-EVENTS-OK";
+const LOOPBACK_HOST: str = "127.0.0.1";
+
+// Guard for the page_load rule: react only to the declared fixture on the
+// loopback host. Anything else (external page, wrong title) is ignored by
+// the rule and the task fails closed through the verdict predicate.
+fn url_allowed(host: str, title: str) -> bool {
+    if (host != LOOPBACK_HOST) { return false; }
+    return title == FIXTURE_TITLE;
+}
+
+// Guard for the dom_mutation rule: a fixture page only needs a handful of
+// DOM edits to prove reactivity; a mutation storm is a symptom of a page
+// that is not the fixture (or of a runaway script) and must stop the run.
+fn mutation_count_ok(n: u32) -> bool {
+    return n <= MAX_DOM_MUTATIONS;
+}
+
+// Guard for the console_error rule: zero console errors is the only
+// passing state of a fixture page; any error fails the task.
+fn console_clean(errors: u32) -> bool {
+    return errors == 0;
+}
+
+// Guard for the network_fail rule: the fixture must never reach outside
+// the loopback host; a failed request to any other host is a violation,
+// not a retry.
+fn network_is_loopback(host: str) -> bool {
+    return host == LOOPBACK_HOST;
+}
+
+// Verdict predicate: the run passed only when every rule fired within its
+// bound on the allowed fixture and the click-round marker is present.
+fn events_verdict(url_ok: bool, mutations_ok: bool, console_ok: bool, marker_present: bool) -> bool {
+    if (url_ok == false) { return false; }
+    if (mutations_ok == false) { return false; }
+    if (console_ok == false) { return false; }
+    return marker_present;
+}
+
+// Timing bounds mirror the M3 click slice: navigation stays generous
+// (cold browser launch), the mutation round is tight.
+fn navigation_timeout_ok(ms: u32) -> bool {
+    return ms <= NAVIGATION_TIMEOUT_MS;
+}
+
+// Action fns named by the event rules. The runtime calls them mechanically
+// from the __EVENTS__ table the compiler emits; the spec owns what they
+// mean. probe_marker returns true when the fixture marker is present in
+// the DOM read-back; mark_passed seals the run as passed.
+fn probe_marker(marker_present: bool) -> bool {
+    return marker_present;
+}
+
+fn mark_passed(rules_ok: bool) -> bool {
+    return rules_ok;
+}
+
+test place_is_allowed {
+    assert LOOPBACK_HOST == "127.0.0.1";
+    assert FIXTURE_MARKER == "M2-EVENTS-OK";
+    assert FIXTURE_TITLE == "t27b M2 events fixture";
+}
+
+test load_guard_fail_closed {
+    assert url_allowed("127.0.0.1", FIXTURE_TITLE) == true;
+    assert url_allowed("example.com", FIXTURE_TITLE) == false;
+    assert url_allowed("127.0.0.1", "wrong page") == false;
+    assert url_allowed("example.com", "wrong page") == false;
+}
+
+test mutation_guard {
+    assert mutation_count_ok(0) == true;
+    assert mutation_count_ok(MAX_DOM_MUTATIONS) == true;
+    assert mutation_count_ok(MAX_DOM_MUTATIONS + 1) == false;
+}
+
+test console_guard_fails_on_any_error {
+    assert console_clean(0) == true;
+    assert console_clean(1) == false;
+    assert console_clean(42) == false;
+}
+
+test network_guard_is_loopback_only {
+    assert network_is_loopback("127.0.0.1") == true;
+    assert network_is_loopback("example.com") == false;
+}
+
+test verdict_requires_all {
+    assert events_verdict(true, true, true, true) == true;
+    assert events_verdict(false, true, true, true) == false;
+    assert events_verdict(true, false, true, true) == false;
+    assert events_verdict(true, true, false, true) == false;
+    assert events_verdict(true, true, true, false) == false;
+}
+
+test navigation_bound {
+    assert navigation_timeout_ok(0) == true;
+    assert navigation_timeout_ok(NAVIGATION_TIMEOUT_MS) == true;
+    assert navigation_timeout_ok(NAVIGATION_TIMEOUT_MS + 1) == false;
+}
+
+// The reactive layer: which runtime event triggers which guard and action.
+// Every fn named here is declared above; t27c refuses a rule whose guard
+// or action fn the spec does not declare, and the emitted __EVENTS__ table
+// is the mechanical mapping the runtime follows -- the runtime decides
+// nothing, the spec decides.
+events reactive {
+    on load when url_allowed do probe_marker within 30000
+    on console when console_clean do mark_passed within 1000
+    on network_fail when network_is_loopback do mark_passed within 1000
+    on dom_mutation when mutation_count_ok do probe_marker within 5000
+}
