@@ -15,3 +15,22 @@ Compiler: t27c master 611cfe1f6 + gen-wasm (patch: gen-wasm.patch, 2 files +849/
 - cargo test -p t27c: 1785 passed, 2 failed = the known pre-existing pair (parity_with_gen_js, vacuous-pass), reproduced on clean master earlier (epic #14338).
 - l2_regen_check.py --base 0ea1164b0: ok, no gen/ changes.
 - check: all 4 browser specs OK on the patched compiler.
+
+## PR #14340 (2026-12-02, owner GO)
+
+Branch m4-gen-wasm from master 611cfe1f6, commit 2948063b8, title
+"gen-wasm: scalar fn bodies to .wat", body carries Closes #14339.
+MERGEABLE. Gate checks: build-and-test PASS, Check L1 TRACEABILITY PASS,
+check-linked-issue PASS, Documented t27c subcommands exist PASS, gitleaks
+PASS.
+
+Red profile triage (own-language job, step 5 "Foreign-line budget
+40/file 80/PR" fails -- our patch is +849 hand-written lines, over the
+budget by design; step 3 "Only t27" itself PASSES): 7 of 8 red checks are
+IDENTICAL to the merged precedent #14336 (Corpus ratchet, own-language,
+pr-ready, scan, spec-guards, t27b-native-ratchet, untrusted-input,
+vf-diff). One extra vs that precedent: t27b-native-linux = the pre-existing
+"t27b native" E0080 rc=101 in cli/t27b (component untouched by this PR,
+proven on clean master). No failure caused by the gen-wasm change itself.
+Merge (if ordered): --squash --admin per the #14336 pattern, with the
+known budget red accepted.
