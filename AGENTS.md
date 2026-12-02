@@ -11,9 +11,14 @@ evidence boundaries.
 
 ## Current state
 
-STATUS: M2_COMPLETE
+STATUS: M3_CLICK_PASS (WASM subtask BLOCKED — see `REPORT_M3_WASM.md`)
 HEAD: see `git log -1`
-NEXT_GATE: owner picks the next M3 spec
+NEXT_GATE: owner picks the next M4 spec
+
+Verified live on 2026-12-02: `make audit` ok, `make check-specs` ok,
+`make m2-e2e` EXIT=0 (evidence `2026-12-02T02-39-58-756Z`),
+`make m3-click-e2e` EXIT=0 (positive + guard-negative verdict PASS,
+evidence `evidence/m3-click-guard/2026-12-02T02-36-55-757Z/`).
 
 M0 is complete:
 
@@ -106,6 +111,46 @@ M2 must remain minimal:
 - no external network
 - no Good Time interaction
 - no production deployment
+
+## M2/M3 evidence
+
+| Milestone | Artifact | Status | Proof |
+|---|---|---|---|
+| M2 open-read | `evidence/m2-first-orchestration/2026-11-29T21-13-47-438Z/RESULT.json` | PASSED | `verdict: PASS`, loopback-only |
+| M3 guard-by-place click | `evidence/m3-click-guard/2026-11-30T08-53-05-277Z/RESULT.json` | PASSED | positive click confirmed by marker; guard-negative fails closed; loopback-only |
+| M3 WASM deep-dive | `REPORT_M3_WASM.md` | BLOCKED_T27C_WASM | t27c v0.5.2 has no `gen-wasm` subcommand |
+
+## M3 open blocker: t27c gen-wasm
+
+The M3 guard/decision logic currently lives in the generated TS door
+(`click.gen.ts` emits constants only — no fn bodies) plus mechanical
+predicate application in the runner. Per owner order: "если текущий t27c
+gen-wasm отсутствует или не поддерживает нужную конструкцию — сначала
+почини/расширь компилятор, а не пиши guard на JS". The compiler extension
+target is `https://github.com/gHashTag/t27`: add `gen-wasm` emitting
+`decide(place, observation) -> { action: "click" | "deny", reason, timeoutMs }`.
+Until then the click guard is fail-closed plumbing, not a compiled module.
+
+## Vertical slice (the one proven path)
+
+```text
+specs/browser/*.t27            (decides: thresholds, allowlists, predicates, tests)
+  -> t27c check / test-report  (compiler proves the logic in-process)
+  -> t27c gen-ts               (emits the door: constants only, no fn bodies)
+  -> services/browser-controller/  (t27-plumbing: CDP over loopback, decides nothing)
+  -> evidence/<task>/<ts>/     (RESULT.json + RUN.log + screenshot + SHAs + verdict)
+```
+
+Layer law: a number that a spec owns may never appear in the adapter;
+a claim that evidence does not prove may never be reported as done.
+
+## M4 gate (candidates, owner picks one)
+
+1. `t27c gen-wasm` — compiler extension first (unblocks the BLOCKED item);
+2. `browser-type.t27` — guarded typing (never carries passwords);
+3. `ask-permission.t27` — the 5-minute permission window as spec arithmetic;
+4. `dev-loop.t27` — watch → reload → probe → screenshot → verdict loop for
+   developing sites/apps from `.t27` event specs.
 
 ## Commit discipline
 

@@ -1,0 +1,233 @@
+{
+  "task": "browser-click-guard",
+  "milestone": "M3",
+  "issue": "T27B_BROWSER_AGENT_M3_CLICK",
+  "spec": {
+    "id": "BrowserClick",
+    "path": "specs/browser/click.t27",
+    "commit": "0c9e1328e76898037bba95c7edfa5e872fdbbcf1",
+    "sha256": "f48117d8557ea2dcbb4f35927770bd35a12b083b435a81b79337c459ca57d10f"
+  },
+  "doors": {
+    "click": {
+      "path": "specs/browser/click.gen.ts",
+      "sha256": "0dcec75cbeaf58f3cf3d9fa75e89ec0ebcfdb9fd020a9fbf1e1101d75422d4ec",
+      "constants_emitted": 6,
+      "fn_bodies_not_emitted": true
+    },
+    "loopback_rules": {
+      "path": "specs/browser/open-read.gen.ts",
+      "reused_from": "M2 open-read spec",
+      "sha256": "886c0a2aeef38ab5356069a5315beedd7fbcd6656b33427309d513b70541686f"
+    }
+  },
+  "adapter": {
+    "path": "services/browser-controller/controller.mjs",
+    "role": "t27-plumbing transport only (CDP over loopback, guard-by-place click)"
+  },
+  "tools": {
+    "t27c": "t27c 0.5.2\nbuild 0 commit unknown",
+    "node": "v22.22.0"
+  },
+  "positive": {
+    "url": "http://127.0.0.1:50309/",
+    "action": {
+      "place": "#confirm-button",
+      "element_found": true,
+      "clicked": true,
+      "click_attempts": 1,
+      "navigate_ms": 77,
+      "click_ms": 6,
+      "read_ms": 2,
+      "title": "t27b M3 click fixture",
+      "byte_count": 39,
+      "screenshot": "screen-after-click.png"
+    },
+    "checks": {
+      "urlAllowed": true,
+      "placeMatched": true,
+      "clicksWithinLimit": true,
+      "elementFound": true,
+      "clicked": true,
+      "markerFound": true,
+      "titleMatches": true,
+      "byteCount": 39,
+      "bytesOk": true,
+      "verdict": "PASS"
+    },
+    "verdict": "PASS"
+  },
+  "guard_negative": {
+    "url": "http://127.0.0.1:50328/",
+    "action": {
+      "place": "#confirm-button",
+      "element_found": false,
+      "clicked": false,
+      "click_attempts": 0
+    },
+    "checks": {
+      "noElement": true,
+      "notClicked": true,
+      "noMarker": true,
+      "guardBlocked": true,
+      "verdict": "PASS"
+    },
+    "verdict": "PASS"
+  },
+  "verdict": "PASS",
+  "loopback_only": true,
+  "external_network": "none",
+  "good_time_touched": false,
+  "exit_code": 0,
+  "timestamp_utc": "2026-11-30T08:53:05.285Z",
+  "trace": [
+    {
+      "at": "2026-11-30T08:53:01.788Z",
+      "event": "chrome_bin",
+      "path": "/Users/playra/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+    },
+    {
+      "at": "2026-11-30T08:53:01.792Z",
+      "event": "door_loaded",
+      "not_emitted_len": 0,
+      "click_timeout_ms": 30000,
+      "navigation_timeout_ms": 30000,
+      "max_clicks": 3,
+      "allowed_place": "#confirm-button"
+    },
+    {
+      "at": "2026-11-30T08:53:01.800Z",
+      "event": "tools",
+      "t27c": "t27c 0.5.2\nbuild 0 commit unknown",
+      "node": "v22.22.0",
+      "spec_commit": "0c9e1328e76898037bba95c7edfa5e872fdbbcf1"
+    },
+    {
+      "at": "2026-11-30T08:53:01.806Z",
+      "event": "fixture_up",
+      "scenario": "positive",
+      "url": "http://127.0.0.1:50309/"
+    },
+    {
+      "at": "2026-11-30T08:53:03.240Z",
+      "event": "browser_launched",
+      "cdp": "ws://127.0.0.1:50316/devtools/browser/0bafa5f3-3899-4eeb-b978-48a8d4eeaba4"
+    },
+    {
+      "at": "2026-11-30T08:53:04.216Z",
+      "event": "session_attached",
+      "targetId": "0D850053D59F13FBD50ECD75DFD8EB85"
+    },
+    {
+      "at": "2026-11-30T08:53:04.274Z",
+      "event": "fixture_hit",
+      "method": "GET",
+      "url": "/",
+      "remote": "127.0.0.1"
+    },
+    {
+      "at": "2026-11-30T08:53:04.286Z",
+      "event": "navigated",
+      "url": "http://127.0.0.1:50309/"
+    },
+    {
+      "at": "2026-11-30T08:53:04.340Z",
+      "event": "fixture_hit",
+      "method": "GET",
+      "url": "/favicon.ico",
+      "remote": "127.0.0.1"
+    },
+    {
+      "at": "2026-11-30T08:53:04.351Z",
+      "event": "place_probe",
+      "place": "#confirm-button",
+      "elementFound": true
+    },
+    {
+      "at": "2026-11-30T08:53:04.357Z",
+      "event": "clicked",
+      "place": "#confirm-button",
+      "clicked": true
+    },
+    {
+      "at": "2026-11-30T08:53:04.360Z",
+      "event": "read",
+      "title": "t27b M3 click fixture",
+      "bytes": 39
+    },
+    {
+      "at": "2026-11-30T08:53:04.419Z",
+      "event": "screenshot",
+      "bytes": 9542
+    },
+    {
+      "at": "2026-11-30T08:53:04.494Z",
+      "event": "predicate_positive",
+      "urlAllowed": true,
+      "placeMatched": true,
+      "clicksWithinLimit": true,
+      "elementFound": true,
+      "clicked": true,
+      "markerFound": true,
+      "titleMatches": true,
+      "byteCount": 39,
+      "bytesOk": true,
+      "verdict": "PASS"
+    },
+    {
+      "at": "2026-11-30T08:53:04.495Z",
+      "event": "screenshot_captured",
+      "bytes": 9542
+    },
+    {
+      "at": "2026-11-30T08:53:04.496Z",
+      "event": "fixture_up",
+      "scenario": "guard-negative",
+      "url": "http://127.0.0.1:50328/"
+    },
+    {
+      "at": "2026-11-30T08:53:04.710Z",
+      "event": "browser_launched",
+      "cdp": "ws://127.0.0.1:50329/devtools/browser/be6245a6-4a1a-4245-a8a6-9cedc0054d27"
+    },
+    {
+      "at": "2026-11-30T08:53:05.106Z",
+      "event": "session_attached",
+      "targetId": "62268B836CE416EDFC2A8C779B70D4F5"
+    },
+    {
+      "at": "2026-11-30T08:53:05.136Z",
+      "event": "fixture_hit",
+      "method": "GET",
+      "url": "/",
+      "remote": "127.0.0.1"
+    },
+    {
+      "at": "2026-11-30T08:53:05.151Z",
+      "event": "navigated",
+      "url": "http://127.0.0.1:50328/"
+    },
+    {
+      "at": "2026-11-30T08:53:05.187Z",
+      "event": "fixture_hit",
+      "method": "GET",
+      "url": "/favicon.ico",
+      "remote": "127.0.0.1"
+    },
+    {
+      "at": "2026-11-30T08:53:05.191Z",
+      "event": "place_probe",
+      "place": "#confirm-button",
+      "elementFound": false
+    },
+    {
+      "at": "2026-11-30T08:53:05.277Z",
+      "event": "predicate_negative",
+      "noElement": true,
+      "notClicked": true,
+      "noMarker": true,
+      "guardBlocked": true,
+      "verdict": "PASS"
+    }
+  ]
+}

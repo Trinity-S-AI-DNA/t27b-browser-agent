@@ -17,15 +17,16 @@ wheel at any moment.
 
 ## Status
 
-STATUS: M2_COMPLETE
+STATUS: M3_CLICK_PASS
 HEAD: see `git log -1`
-NEXT_GATE: owner picks the next M3 spec
+NEXT_GATE: owner picks the next M4 spec
 
 | Milestone | Status | Evidence |
 |---|---|---|
 | M0 extraction audit | COMPLETE | `audit/inventory.json`, `docs/EXTRACTION_AUDIT.md` |
 | M1 remote push | COMPLETE | `Trinity-S-AI-DNA/t27b-browser-agent`, private; CI blocked only by GitHub Actions billing (owner side) |
 | M2 first E2E browser task | COMPLETE | `evidence/m2-first-orchestration/2026-11-29T21-13-47-438Z/RESULT.json` (`verdict: PASS`, loopback-only) |
+| M3 guard-by-place click | COMPLETE | `evidence/m3-click-guard/2026-11-30T08-53-05-277Z/RESULT.json` (`verdict: PASS`; positive click confirmed by marker, guard-negative fails closed; loopback-only) |
 
 ## M0 audit snapshot
 
