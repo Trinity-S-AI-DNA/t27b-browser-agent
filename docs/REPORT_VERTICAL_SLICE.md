@@ -42,6 +42,27 @@ M2_EVENT_GRAMMAR: LIVE_ON_MASTER. Следующий рубеж — M4 gen-wasm;
 (scope, gates G1–G5, evidence contract) — `docs/M4_GEN_WASM_PLAN.md`,
 реализация BLOCKED_ON_OWNER_GO.
 
+## Часть 0c. M4_GEN_WASM — реализовано, ждёт owner review (не запушено)
+
+GO получен на скалярный subset. Реализация: `t27c gen-wasm` — новый бэкенд
+в `codegen_js.rs` + subcommand в `main.rs` (2 файла, +849/-0, `compiler.rs`
+и `FROZEN_HASH` не тронуты). Судья-тело → WebAssembly text: скаляры
+(int ≤32 бит → i32, bool → 0/1, f64), const → глобалы, width-trap гварды
+на входах, fail-closed через NOT EMITTED ledger + `__NOT_EMITTED_COUNT`
+export (runtime отказывает partial judge без парсинга комментариев).
+
+Гейты: G1 .wat валиден (wat2wasm+wasm-validate); G2 verdict parity 18/18
+фактов с JS-судьёй (8 bool-комбинаций судьи, 9 граничных кейсов
+diff_within_threshold, reload_page); G3 негативы (str/struct/u64/call)
+аннонсятся, экспорт отсутствует → link-trap; G4 anti-drift: SHA256 .wat
+переворачивается вместе с константой спеки, вердикты на границе
+переворачиваются без правки харнесса; G5 evidence
+`evidence/m4-gen-wasm/<2026-12-02T*>/` (RESULT.json ×2, .wat/.wasm,
+негативы, патч, SHA256SUMS). cargo test: 1785 passed / 2 failed
+(пре-экзистинг пара). l2_regen_check: ok. Строки/linear-memory ABI —
+открыто, вне PR1 (приказ владельца). Push/merge — только после owner
+review.
+
 ## Часть 0b. Что изменилось с прошлой версии отчёта
 
 **M3_DEV_LOOP — COMPLETE (живой E2E, коммит `5865d2d`).** Цикл

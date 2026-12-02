@@ -1,0 +1,249 @@
+{
+  "spec": "/tmp/m4/dev-loop-t4.t27",
+  "sha256_spec": "b28223797bf3be4704fe8cc499b27f00404ede2c3927c0ae1c14f5696ae7e716",
+  "sha256_wat": "ecbbce4790b7e6bcd014f30c7bf100f8b3d3ac3f54a11e9ae2a3fd38201bc6dc",
+  "not_emitted_count": 9,
+  "wasm_exports": [
+    "__NOT_EMITTED_COUNT",
+    "dev_loop_verdict",
+    "diff_within_threshold",
+    "reload_page"
+  ],
+  "js_exports": [
+    "__DECL_ORDER__",
+    "__NOT_EMITTED__",
+    "compute_pixel_diff",
+    "dev_loop_verdict",
+    "diff_within_threshold",
+    "marker_present",
+    "reload_page",
+    "take_screenshot",
+    "url_allowed"
+  ],
+  "parity_rows": [
+    {
+      "fn": "dev_loop_verdict",
+      "input": [
+        1,
+        1,
+        1
+      ],
+      "js": true,
+      "wasm": 1,
+      "agree": true
+    },
+    {
+      "fn": "dev_loop_verdict",
+      "input": [
+        1,
+        1,
+        0
+      ],
+      "js": false,
+      "wasm": 0,
+      "agree": true
+    },
+    {
+      "fn": "dev_loop_verdict",
+      "input": [
+        1,
+        0,
+        1
+      ],
+      "js": false,
+      "wasm": 0,
+      "agree": true
+    },
+    {
+      "fn": "dev_loop_verdict",
+      "input": [
+        1,
+        0,
+        0
+      ],
+      "js": false,
+      "wasm": 0,
+      "agree": true
+    },
+    {
+      "fn": "dev_loop_verdict",
+      "input": [
+        0,
+        1,
+        1
+      ],
+      "js": false,
+      "wasm": 0,
+      "agree": true
+    },
+    {
+      "fn": "dev_loop_verdict",
+      "input": [
+        0,
+        1,
+        0
+      ],
+      "js": false,
+      "wasm": 0,
+      "agree": true
+    },
+    {
+      "fn": "dev_loop_verdict",
+      "input": [
+        0,
+        0,
+        1
+      ],
+      "js": false,
+      "wasm": 0,
+      "agree": true
+    },
+    {
+      "fn": "dev_loop_verdict",
+      "input": [
+        0,
+        0,
+        0
+      ],
+      "js": false,
+      "wasm": 0,
+      "agree": true
+    },
+    {
+      "fn": "diff_within_threshold",
+      "input": [
+        0,
+        5
+      ],
+      "js": true,
+      "wasm": 1,
+      "agree": true
+    },
+    {
+      "fn": "diff_within_threshold",
+      "input": [
+        4.9999,
+        5
+      ],
+      "js": true,
+      "wasm": 1,
+      "agree": true
+    },
+    {
+      "fn": "diff_within_threshold",
+      "input": [
+        5,
+        5
+      ],
+      "js": true,
+      "wasm": 1,
+      "agree": true
+    },
+    {
+      "fn": "diff_within_threshold",
+      "input": [
+        5.000001,
+        5
+      ],
+      "js": false,
+      "wasm": 0,
+      "agree": true
+    },
+    {
+      "fn": "diff_within_threshold",
+      "input": [
+        100,
+        5
+      ],
+      "js": false,
+      "wasm": 0,
+      "agree": true
+    },
+    {
+      "fn": "diff_within_threshold",
+      "input": [
+        -0.5,
+        5
+      ],
+      "js": true,
+      "wasm": 1,
+      "agree": true
+    },
+    {
+      "fn": "diff_within_threshold",
+      "input": [
+        3.7,
+        4
+      ],
+      "js": true,
+      "wasm": 1,
+      "agree": true
+    },
+    {
+      "fn": "diff_within_threshold",
+      "input": [
+        4,
+        4
+      ],
+      "js": true,
+      "wasm": 1,
+      "agree": true
+    },
+    {
+      "fn": "diff_within_threshold",
+      "input": [
+        4.1,
+        4
+      ],
+      "js": false,
+      "wasm": 0,
+      "agree": true
+    },
+    {
+      "fn": "reload_page",
+      "input": [],
+      "js": true,
+      "wasm": 1,
+      "agree": true
+    }
+  ],
+  "js_wasm_export_set_equal": false,
+  "link_fail_cases": [
+    {
+      "fn": "compute_pixel_diff",
+      "wasm": "link: export \"compute_pixel_diff\" does not exist (declared NOT EMITTED)",
+      "fail_closed": true
+    },
+    {
+      "fn": "marker_present",
+      "wasm": "link: export \"marker_present\" does not exist (declared NOT EMITTED)",
+      "fail_closed": true
+    },
+    {
+      "fn": "take_screenshot",
+      "wasm": "link: export \"take_screenshot\" does not exist (declared NOT EMITTED)",
+      "fail_closed": true
+    },
+    {
+      "fn": "url_allowed",
+      "wasm": "link: export \"url_allowed\" does not exist (declared NOT EMITTED)",
+      "fail_closed": true
+    }
+  ],
+  "result": "PARITY_PARTIAL_JUDGE",
+  "export_delta": {
+    "missing_in_wasm": [
+      "compute_pixel_diff",
+      "marker_present",
+      "take_screenshot",
+      "url_allowed"
+    ],
+    "extra_in_wasm": []
+  },
+  "partial_judge_refusal": {
+    "count": 9,
+    "runtime_must_refuse": true,
+    "policy": "a runtime needing the whole judge refuses when __NOT_EMITTED_COUNT != 0"
+  },
+  "disagreements": 0
+}

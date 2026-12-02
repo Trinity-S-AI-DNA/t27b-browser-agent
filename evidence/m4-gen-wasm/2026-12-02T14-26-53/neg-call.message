@@ -1,0 +1,1 @@
+  ;; - fn outer: gen-wasm: a call to inner at line 3 is more body than this backend lowers -- a body that delegates would make this module a second copy of the spec's logic

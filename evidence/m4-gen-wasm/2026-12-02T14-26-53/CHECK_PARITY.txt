@@ -1,0 +1,4 @@
+dev-loop.t27 check OK
+click.t27 check OK
+events.t27 check OK
+open-read.t27 check OK

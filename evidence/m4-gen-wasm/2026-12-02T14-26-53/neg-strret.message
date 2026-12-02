@@ -1,0 +1,1 @@
+  ;; - fn label: gen-wasm: fn label returns str, and this backend lowers scalar returns only
