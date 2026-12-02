@@ -106,7 +106,7 @@ export async function launchBrowser({ chromeBin, userDataDir, log = () => {} }) 
     return { child, wsUrl };
 }
 
-export async function runOpenRead({ chromeBin, userDataDir, url, log = () => {} }) {
+export async function runOpenRead({ chromeBin, userDataDir, url, log = () => {}, screenshot = false }) {
     const { child, wsUrl } = await launchBrowser({ chromeBin, userDataDir, log });
     const cdp = new Cdp(wsUrl);
     const outcome = {};
