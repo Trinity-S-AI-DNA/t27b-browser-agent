@@ -1,13 +1,60 @@
 # Отчёт: вертикальный срез t27b-browser-agent по слоям + как расширить бутылочное горлышко через .t27/t27b
 
-Дата: 2026-12-02 (обновлено после M1_GEN_LOGIC). Живая проверка: `make audit`
+Дата: 2026-12-02 (обновлено после M3_DEV_LOOP). Живая проверка: `make audit`
 ok, `make check-specs` ok, `make m2-e2e` EXIT=0 (evidence
 `evidence/m2-first-orchestration/2026-12-02T05-03-56-886Z/`),
 `make m3-click-e2e` EXIT=0 (positive + guard-negative PASS, `specDenies:true`,
-evidence `evidence/m3-click-guard/2026-12-02T05-04-32-070Z/`). Remote HEAD =
-local HEAD = `3abf77a`, CI green (run 46815557998).
+evidence `evidence/m3-click-guard/2026-12-02T05-04-32-070Z/`),
+`make m3-devloop-e2e` EXIT=0 (3 сценария, guards held, evidence
+`evidence/m3-dev-loop/2026-12-02T09-34-59-351Z/`). Remote HEAD =
+local HEAD = `5865d2d`.
 
 ## Часть 0. Что изменилось с прошлой версии отчёта
+
+**M3_DEV_LOOP — COMPLETE (живой E2E, коммит `5865d2d`).** Цикл
+`file_change -> reload -> probe -> screenshot -> diff -> verdict` прошёл на
+реальном Chrome-for-Testing через CDP, verdict целиком из сгенерированного
+модуля (`dev_loop_verdict@dev-loop.logic.ts`), GATE NO_MANUAL_JS_JUDGE
+выдержан:
+
+- `specs/browser/dev-loop.t27` — пороги (`DIFF_THRESHOLD_PERCENT=5.0`),
+  маркер (`DEV-LOOP-OK`), селектор пробы (`#marker`), guard'ы
+  (`url_allowed`, `marker_present`, `diff_within_threshold`), verdict и
+  5 unit-тестов (5/5). test-report: counting-build известное ограничение
+  (assert_eq not in source — vacuous unknown), не блокер.
+- Anti-drift доказан живьём: `DIFF_THRESHOLD_PERCENT 5.0→4.0` в спеке →
+  тест `dev_loop_constants` FAIL при нуле правок JS; откат → 5/5.
+- Транспорт `runDevLoop` в controller.mjs: navigate → baseline-скриншот →
+  file_change (раннер переворачивает содержимое фикстуры) → Page.reload →
+  DOM-probe → after-скриншот. Решает ничего: только факты.
+- Три сценария E2E (все guards held):
+  positive-invisible-change — rev-изменение невидимо, diff 0% ≤ 5% → PASS;
+  guard-negative-marker-dropped — файл уронил маркер → verdict FAIL, цикл
+  корректно флагает регрессию; visual-regression — маркер выжил, но пиксели
+  ушли (diff 100% > 5%) → FAIL пойман diff-gate'ом.
+- Evidence: RESULT.json (SHA256 спеки/дверей/логики/скриншотов) + RUN.log
+  + 6 PNG. Базовые кадры всех сценариев — один и тот же PNG-хэш
+  (`6d21a3514e0b4054…`): пиксели реально не двигались; регрессионные —
+  разные.
+
+Найдено и исправлено в ходе живого прогона: baseline-скриншот снимался
+после reload (оба кадра показывали v2 → diff=0, баннер не ловился);
+перенесён до file_change. Невидимое изменение переведено с bump'а title
+(ломал `url_allowed`) на HTML-комментарий — пиксели не двигаются, title
+не трогается.
+
+**M2_EVENT_GRAMMAR — COMPLETE.** В компиляторе (sibling-реализация,
+`EventsBlock`/`EventRule`) появилась грамматика
+`events X { on <event> when <guard> do <action> within <ms> }` с
+fail-closed allowlist из 6 событий (load, console, network_fail,
+dom_mutation, dialog, navigation). `specs/browser/events.t27` — 4 правила,
+check OK, gen-logic эмитит `__EVENTS__`, `__NOT_EMITTED__=[]`. Негативы
+(unknown event, `;` после правила, `within 0`, отсутствие `when`) — все
+parse/type ошибки: fail-closed. **M3 (dev-loop.t27) на текущем срезе
+работает БЕЗ событий компилятора**: цикл file_change→reload→… реализован
+контроллером как транспорт, решения — чистые fn из gen-logic. Событийная
+грамматика подключается в dev-loop отдельным шагом (маппинг `file_change`
+на allowlist — отдельное решение по компилятору).
 
 **M1_GEN_LOGIC — COMPLETE (локально).** Горлышко №1 снято:
 
@@ -197,3 +244,14 @@ audit §5), `turn-loop.t27` (MAX_STEPS=8 + дедлайн как констан�
 | CI | GREEN | run 46815557998, HEAD 3abf77a |
 | AGENTS_MD goal-state | BLOCKED (approval) | дважды timed out; не ретраилось |
 | UPSTREAM_PUSH | ЭПИК (решение владельца) | lineage: 8538 vs 33, коджен-стека в upstream нет |
+
+| M3_DEV_LOOP DoD | Статус | Доказательство |
+|---|---|---|
+| CYCLE file_change→reload→probe→screenshot→diff→verdict | LIVE | m3-devloop-e2e EXIT=0, RUN.log: fixture_flipped → reload → probe → 2 скриншота → verdict |
+| EVENTS (file_change, reload, dom_ready…) | CHANGED-SCOPE | события компилятора не нужны на этом срезе: транспорт несёт cycle, решения — fn из gen-logic; грамматика M2 separate |
+| GUARD fail-closed | PROVEN | marker dropped → verdict FAIL (guardHeld:true); diff 100% > 5% → FAIL |
+| VERDICT по diff threshold | PROVEN | diff_within_threshold(0,5)=true → PASS; (100,5)=false → FAIL |
+| EVIDENCE (RESULT.json, RUN.log, PNG, SHA256, timings) | ON DISK | evidence/m3-dev-loop/2026-12-02T09-34-59-351Z/ (9 файлов) |
+| ANTI_DRIFT | PROVEN | DIFF_THRESHOLD 5→4 → dev_loop_constants FAIL, JS не менялся |
+| GATE no manual JS judge | HELD | все решения live-пути из dev-loop.logic.ts; в runner'е ни одного предиката |
+| CI | см. статус run | HEAD 5865d2d |
