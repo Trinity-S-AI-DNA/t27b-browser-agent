@@ -1,15 +1,48 @@
 # Отчёт: вертикальный срез t27b-browser-agent по слоям + как расширить бутылочное горлышко через .t27/t27b
 
-Дата: 2026-12-02 (обновлено после M3_DEV_LOOP). Живая проверка: `make audit`
-ok, `make check-specs` ok, `make m2-e2e` EXIT=0 (evidence
+Дата: 2026-12-02 (обновлено после LINEAGE_EPIC). Живая проверка: `make audit`
+ok, `make check-specs` ok (events.t27 вернулся), `make m2-e2e` EXIT=0 (evidence
 `evidence/m2-first-orchestration/2026-12-02T05-03-56-886Z/`),
 `make m3-click-e2e` EXIT=0 (positive + guard-negative PASS, `specDenies:true`,
 evidence `evidence/m3-click-guard/2026-12-02T05-04-32-070Z/`),
 `make m3-devloop-e2e` EXIT=0 (3 сценария, guards held, evidence
 `evidence/m3-dev-loop/2026-12-02T09-34-59-351Z/`). Remote HEAD =
-local HEAD = `5865d2d`.
+local HEAD = `5a17628`.
 
-## Часть 0. Что изменилось с прошлой версии отчёта
+## Часть 0a. LINEAGE_EPIC — CLOSED (2026-12-02)
+
+Реальная компиляторная дельта `master..vf-p0-ci-fix` = 4 файла +152/-8,
+`compiler.rs` идентичен master; эпик свёлся к 2 хирургическим PR, а не к
+«8538 коммитам»:
+
+- **#14336** gen-logic + string lowering — merged `e2ce45cd6`
+  (master + 1 commit, +125/-1, forward-applied c атрибуцией
+  `0e7aae11d`/`9bcc73954`);
+- **#14337** event grammar — merged `611cfe1f6` (стек, +191/-1, seal
+  переблагословлён);
+- эпик-issue **#14338** auto-closed при merge; sibling events-работа
+  сохранена в локальной линии (`de71a5b96`).
+
+Паритет проверен на **CI-компиляторе с master** (не только локально):
+gen-logic/gen-ts выводы BYTE-IDENTICAL, 2800-спек corpus — идентичные
+результаты, events.t27 typecheck OK. `events.t27` возвращён в t27b
+(`5a17628`, CI green run 46869166018).
+
+Post-merge triage master `611cfe1f6` — целевые чеки зелёные (build-and-test,
+Corpus Ratchet, Spec Parse Ratchet, Wasm Explorer, Damage Negatives,
+Duplicate Body Ratchet, Gate Topology); красные разобраны и доказанно
+чужие: `parity_with_gen_js`/vacuous-pass падают и на чистом `0ea1164b0`;
+gitleaks падает в checkout-шаге; untrusted-input — док-дрейф
+`scripts/verify-*`; vf-diff — сборка t27b-компонента (exit 101) до мержа;
+76-spec generate ledger drift и gen-rust seal drift (`bootstrap/gen/rust/`)
+пре-экзистинг, не наши области. Seal Coverage оставался в прогоне на момент
+фиксации. Эти red НЕ трогаются без приказа владельцев областей.
+
+M2_EVENT_GRAMMAR: LIVE_ON_MASTER. Следующий рубеж — M4 gen-wasm; план
+(scope, gates G1–G5, evidence contract) — `docs/M4_GEN_WASM_PLAN.md`,
+реализация BLOCKED_ON_OWNER_GO.
+
+## Часть 0b. Что изменилось с прошлой версии отчёта
 
 **M3_DEV_LOOP — COMPLETE (живой E2E, коммит `5865d2d`).** Цикл
 `file_change -> reload -> probe -> screenshot -> diff -> verdict` прошёл на
