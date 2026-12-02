@@ -235,16 +235,106 @@ export async function runPlaceClick({ chromeBin, userDataDir, url, log = () => {
           }
           return outcome;
     } finally {
-        cdp.close();
-        await cdp.send('Browser.close').catch(() => {});
-        child.kill('SIGTERM');
-        await new Promise((resolve) => {
-            const exited = () => resolve();
+    cdp.close();
+    await cdp.send('Browser.close').catch(() => {});
+    child.kill('SIGTERM');
+    await new Promise((resolve) => {
+        const exited = () => resolve();
+        child.once('exit', exited);
+        setTimeout(() => {
+            child.kill('SIGKILL');
             child.once('exit', exited);
-            setTimeout(() => {
-                child.kill('SIGKILL');
-                child.once('exit', exited);
-            }, 3000).unref?.();
-        });
+        }, 3000).unref?.();
+    });
     }
-}
+    }
+
+    // runDevLoop: the M3 dev-loop transport (issue T27B_BROWSER_AGENT_M3_DEV_LOOP).
+    // Carries the mechanical half of the dev-loop cycle over CDP:
+    //   navigate -> read DOM -> screenshot (baseline)
+    //     -> await waitForChange()  (the caller flips the served content,
+    //        simulating file_change on disk)
+    //     -> Page.reload -> read DOM -> screenshot (after change)
+    // It decides nothing: every fact it returns (titles, texts, screenshots,
+    // timings) is judged by the generated module from dev-loop.t27.
+    export async function runDevLoop({ chromeBin, userDataDir, url, log = () => {}, waitForChange = async () => {}, probeSelector = null }) {
+    const { child, wsUrl } = await launchBrowser({ chromeBin, userDataDir, log });
+    const cdp = new Cdp(wsUrl);
+    const outcome = {};
+    try {
+    await cdp.connect();
+
+    const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+    const { sessionId } = await cdp.send('Target.attachToTarget', { targetId, flatten: true });
+    log({ event: 'session_attached', targetId });
+
+    await cdp.send('Page.enable', {}, sessionId);
+    cdp.on('Page.loadEventFired', (msg) => {
+        if (msg.sessionId === sessionId) cdp.loadResolve?.();
+    });
+
+    const readDom = async (label) => {
+        const evaluated = await cdp.send('Runtime.evaluate', {
+            expression: 'JSON.stringify({ title: document.title, text: document.body.innerText })',
+            returnByValue: true,
+        }, sessionId);
+        const payload = JSON.parse(evaluated.result.value);
+        log({ event: 'read', phase: label, title: payload.title, bytes: Buffer.byteLength(payload.text, 'utf8') });
+        return payload;
+    };
+
+    const capture = async (label) => {
+        const shot = await cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);
+        log({ event: 'screenshot', phase: label, bytes: Buffer.byteLength(shot.data, 'base64') });
+        return shot.data;
+    };
+
+    const navStart = performance.now();
+    const loaded = new Promise((resolve) => { cdp.loadResolve = resolve; });
+    await cdp.send('Page.navigate', { url }, sessionId);
+    log({ event: 'navigated', url });
+    await withTimeout(loaded, NAVIGATION_TIMEOUT_MS, 'page load');
+    outcome.navigateMs = Math.round(performance.now() - navStart);
+
+    const before = await readDom('baseline');
+    outcome.titleBefore = before.title;
+    outcome.textBefore = before.text;
+    outcome.screenshotBeforeBase64 = await capture('baseline');
+    if (waitForChange) {
+        await waitForChange();
+        log({ event: 'file_change_simulated' });
+    }
+
+    const reloadStart = performance.now();
+    const reloaded = new Promise((resolve) => { cdp.loadResolve = resolve; });
+    await cdp.send('Page.reload', { ignoreCache: true }, sessionId);
+    await withTimeout(reloaded, NAVIGATION_TIMEOUT_MS, 'page reload');
+    outcome.reloadMs = Math.round(performance.now() - reloadStart);
+
+    const after = await readDom('after-reload');
+    outcome.titleAfter = after.title;
+    outcome.textAfter = after.text;
+    if (probeSelector) {
+        const probe = await cdp.send('Runtime.evaluate', {
+            expression: `(() => { const el = document.querySelector(${JSON.stringify(probeSelector)}); return el ? el.textContent : ''; })()`,
+            returnByValue: true,
+        }, sessionId);
+        outcome.markerFragmentAfter = probe.result.value ?? '';
+        log({ event: 'probe', selector: probeSelector, fragment: outcome.markerFragmentAfter });
+    }
+    outcome.screenshotAfterBase64 = await capture('after-reload');
+    return outcome;
+    } finally {
+    cdp.close();
+    await cdp.send('Browser.close').catch(() => {});
+    child.kill('SIGTERM');
+    await new Promise((resolve) => {
+        const exited = () => resolve();
+        child.once('exit', exited);
+        setTimeout(() => {
+            child.kill('SIGKILL');
+            child.once('exit', exited);
+        }, 3000).unref?.();
+    });
+    }
+    }

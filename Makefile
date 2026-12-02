@@ -38,3 +38,13 @@ m3-click-e2e: check-specs
 	@t27c gen-logic specs/browser/open-read.t27 > specs/browser/open-read.logic.ts
 	@node services/browser-controller/run-m3.mjs
 
+# M3 dev-loop (issue T27B_BROWSER_AGENT_M3_DEV_LOOP).
+# Cycle: file_change -> reload -> probe -> screenshot -> diff -> verdict.
+# Same regeneration-first pattern: door + logic judge are re-emitted from
+# the spec on every run, so a stale committed artifact fails loudly.
+m3-devloop-e2e: check-specs
+	@t27c test-report specs/browser/dev-loop.t27 | tail -4
+	@t27c gen-ts specs/browser/dev-loop.t27 > specs/browser/dev-loop.gen.ts
+	@t27c gen-logic specs/browser/dev-loop.t27 > specs/browser/dev-loop.logic.ts
+	@node services/browser-controller/run-m3-devloop.mjs
+

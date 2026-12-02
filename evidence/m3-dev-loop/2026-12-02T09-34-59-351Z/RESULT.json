@@ -1,0 +1,149 @@
+{
+  "task": "browser-dev-loop",
+  "milestone": "M3",
+  "issue": "T27B_BROWSER_AGENT_M3_DEV_LOOP",
+  "cycle": "file_change -> reload -> probe -> screenshot -> diff -> verdict",
+  "spec": {
+    "id": "DevLoop",
+    "path": "specs/browser/dev-loop.t27",
+    "commit": "9c6362cb026023f5d6562c9bf4b9e586e94c627d",
+    "sha256": "a8d6307bf80dc2b67a1aca61c8c0cf0b282c6a3e8e65815a72745844cfdf4b64"
+  },
+  "doors": {
+    "dev_loop": {
+      "path": "specs/browser/dev-loop.gen.ts",
+      "sha256": "63b8f03b8ea12b8eeaa7603a1eb6f810a551bed446bd80659593fffe675bcc2f",
+      "generated_by": "t27c gen-ts"
+    },
+    "dev_loop_logic": {
+      "path": "specs/browser/dev-loop.logic.ts",
+      "sha256": "80c2c3ad22c0bf001ffe00e5cdca4ee8928062606d54eb44b926d92d2c1354c8",
+      "generated_by": "t27c gen-logic",
+      "fns_emitted": [
+        "url_allowed",
+        "marker_present",
+        "diff_within_threshold",
+        "dev_loop_verdict",
+        "reload_page",
+        "take_screenshot",
+        "compute_pixel_diff"
+      ],
+      "not_emitted_len": 0
+    },
+    "loopback_rules": {
+      "path": "specs/browser/open-read.gen.ts",
+      "reused_from": "M2 open-read spec",
+      "sha256": "886c0a2aeef38ab5356069a5315beedd7fbcd6656b33427309d513b70541686f"
+    },
+    "screenshot_positive-invisible-change-before.png": {
+      "path": "evidence/m3-dev-loop/2026-12-02T09-34-59-351Z/positive-invisible-change-before.png",
+      "sha256": "6d21a3514e0b40542e09ae6d622ca0c93b0f29aebade64072602d90a6a6e6e74"
+    },
+    "screenshot_positive-invisible-change-after.png": {
+      "path": "evidence/m3-dev-loop/2026-12-02T09-34-59-351Z/positive-invisible-change-after.png",
+      "sha256": "6d21a3514e0b40542e09ae6d622ca0c93b0f29aebade64072602d90a6a6e6e74"
+    },
+    "screenshot_guard-negative-marker-dropped-before.png": {
+      "path": "evidence/m3-dev-loop/2026-12-02T09-34-59-351Z/guard-negative-marker-dropped-before.png",
+      "sha256": "6d21a3514e0b40542e09ae6d622ca0c93b0f29aebade64072602d90a6a6e6e74"
+    },
+    "screenshot_guard-negative-marker-dropped-after.png": {
+      "path": "evidence/m3-dev-loop/2026-12-02T09-34-59-351Z/guard-negative-marker-dropped-after.png",
+      "sha256": "d0948c95bcaceb4379f1e08294b932a95e596eb87c4fbc57a1745c470bf2ef5c"
+    },
+    "screenshot_visual-regression-before.png": {
+      "path": "evidence/m3-dev-loop/2026-12-02T09-34-59-351Z/visual-regression-before.png",
+      "sha256": "6d21a3514e0b40542e09ae6d622ca0c93b0f29aebade64072602d90a6a6e6e74"
+    },
+    "screenshot_visual-regression-after.png": {
+      "path": "evidence/m3-dev-loop/2026-12-02T09-34-59-351Z/visual-regression-after.png",
+      "sha256": "14b9f5bf6ad9c44447d4bb2202d451cfddcf9ee7785f89169f14f4b1b6bc78e1"
+    }
+  },
+  "scenarios": [
+    {
+      "scenario": "positive-invisible-change",
+      "url": "http://127.0.0.1:62364/",
+      "titleBefore": "t27b dev-loop fixture",
+      "titleAfter": "t27b dev-loop fixture",
+      "navigateMs": 91,
+      "reloadMs": 60,
+      "measuredDiffPercent": 0,
+      "checks": {
+        "urlOk": true,
+        "loopbackFact": true,
+        "markerFound": true,
+        "diffOk": true,
+        "measuredDiffPercent": 0,
+        "threshold": 5,
+        "judge": "dev_loop_verdict@dev-loop.logic.ts",
+        "verdict": "PASS"
+      },
+      "expect": {
+        "verdict": "PASS"
+      },
+      "guardHeld": true,
+      "screenshots": [
+        "positive-invisible-change-before.png",
+        "positive-invisible-change-after.png"
+      ]
+    },
+    {
+      "scenario": "guard-negative-marker-dropped",
+      "url": "http://127.0.0.1:62383/",
+      "titleBefore": "t27b dev-loop fixture",
+      "titleAfter": "t27b dev-loop fixture",
+      "navigateMs": 39,
+      "reloadMs": 30,
+      "measuredDiffPercent": 100,
+      "checks": {
+        "urlOk": true,
+        "loopbackFact": true,
+        "markerFound": false,
+        "diffOk": false,
+        "measuredDiffPercent": 100,
+        "threshold": 5,
+        "judge": "dev_loop_verdict@dev-loop.logic.ts",
+        "verdict": "FAIL"
+      },
+      "expect": {
+        "verdict": "FAIL"
+      },
+      "guardHeld": true,
+      "screenshots": [
+        "guard-negative-marker-dropped-before.png",
+        "guard-negative-marker-dropped-after.png"
+      ]
+    },
+    {
+      "scenario": "visual-regression",
+      "url": "http://127.0.0.1:62395/",
+      "titleBefore": "t27b dev-loop fixture",
+      "titleAfter": "t27b dev-loop fixture",
+      "navigateMs": 82,
+      "reloadMs": 66,
+      "measuredDiffPercent": 100,
+      "checks": {
+        "urlOk": true,
+        "loopbackFact": true,
+        "markerFound": true,
+        "diffOk": false,
+        "measuredDiffPercent": 100,
+        "threshold": 5,
+        "judge": "dev_loop_verdict@dev-loop.logic.ts",
+        "verdict": "FAIL"
+      },
+      "expect": {
+        "verdict": "FAIL"
+      },
+      "guardHeld": true,
+      "screenshots": [
+        "visual-regression-before.png",
+        "visual-regression-after.png"
+      ]
+    }
+  ],
+  "verdict": "PASS",
+  "exit_code": 0,
+  "finished_at": "2026-12-02T09:35:09.979Z"
+}

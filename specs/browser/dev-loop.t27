@@ -1,0 +1,95 @@
+module DevLoop;
+
+// M3 dev-loop: автоматическая проверка сайта при изменениях.
+// Цикл: file_change → reload → probe → screenshot → diff → verdict.
+// Transport — CDP loopback; spec владеет guard/action/threshold'ами.
+// Rучной JS-judge убран: verdict из generated modules (gen-logic) + anti-drift.
+
+// --- Константы ---
+const FIXTURE_URL: str = "http://127.0.0.1:3081/dev-loop-fixture";
+const FIXTURE_TITLE: str = "t27b dev-loop fixture";
+const FIXTURE_MARKER: str = "DEV-LOOP-OK";
+const BASELINE_DIR: str = "evidence/baseline";
+const DIFF_THRESHOLD_PERCENT: f64 = 5.0; // процент пикселей, превышающий baseline — FAIL
+const WATCH_POLL_INTERVAL_MS: u32 = 2000; // опрос файла
+const MARKER_SELECTOR: str = "#marker"; // DOM-fact: элемент, чей текст читается после reload
+
+// --- Guard fns (fail-closed по умолчанию) ---
+fn url_allowed(host: str, title: str) -> bool {
+    if host != "127.0.0.1" { return false; }
+    return title == FIXTURE_TITLE;
+}
+
+fn marker_present(marker: str, dom: str) -> bool {
+    // fail-closed: маркер должен совпадать с прочитанным DOM-фрагментом
+    return dom == marker;
+}
+
+fn diff_within_threshold(measured: f64, threshold: f64) -> bool {
+    // measured = процент изменившихся пикселей, threshold = предел
+    return measured <= threshold;
+}
+
+// --- Action fns ---
+fn reload_page() -> bool { return true; } // CDP Page.reload placeholder
+
+fn take_screenshot(path: str) -> bool {
+    // CDP Page.screenshot to path placeholder
+    return true;
+}
+
+fn compute_pixel_diff(path_a: str, path_b: str) -> f64 {
+    // image diff metric 0..100 placeholder
+    return 0.0;
+}
+
+// --- Verdict predicate ---
+fn dev_loop_verdict(url_ok: bool, marker_found: bool, diff_ok: bool) -> bool {
+    if url_ok == false { return false; }
+    if marker_found == false { return false; }
+    if diff_ok == false { return false; }
+    return true;
+}
+
+// --- Tests ---
+test dev_loop_constants {
+    assert FIXTURE_URL == "http://127.0.0.1:3081/dev-loop-fixture";
+    assert FIXTURE_MARKER == "DEV-LOOP-OK";
+    assert DIFF_THRESHOLD_PERCENT == 5.0;
+}
+
+test url_guard {
+    assert url_allowed("127.0.0.1", FIXTURE_TITLE) == true;
+    assert url_allowed("192.168.1.1", FIXTURE_TITLE) == false;
+    assert url_allowed("127.0.0.1", "wrong page") == false;
+}
+
+test marker_guard {
+    assert marker_present("DEV-LOOP-OK", "DEV-LOOP-OK") == true;
+    assert marker_present("DEV-LOOP-OK", "page has no marker") == false;
+    assert marker_present("MISSING", "DEV-LOOP-OK") == false;
+    assert marker_present("DEV-LOOP-OK", "") == false;
+}
+
+test verdict_passes_when_all_hold {
+    assert dev_loop_verdict(true, true, true) == true;
+    assert dev_loop_verdict(false, true, true) == false;
+    assert dev_loop_verdict(true, false, true) == false;
+    assert dev_loop_verdict(true, true, false) == false;
+}
+
+test diff_guard_fails_above_threshold {
+    assert diff_within_threshold(3.0, 5.0) == true;   // below threshold
+    assert diff_within_threshold(6.0, 5.0) == false;  // above threshold
+    assert diff_within_threshold(5.0, 5.0) == true;   // exactly at threshold
+}
+
+// --- Dev-loop cycle description (for runner documentation) ---
+// cycle: file_change_detected -> reload_page() -> probe_selector(FIXTURE_MARKER, dom_read_back) ->
+// take_screenshot(screenshot_path) -> compute_pixel_diff(screenshot_path, baseline_path) ->
+// verdict dev_loop_verdict(url_allowed, marker_found, diff_ok)
+
+// The runner imports guard/action fn names from the generated module
+// (gen-logic emitted); naming an fn the spec does not declare is a
+// compile refusal (anti-drift guard). The verdict lives in the generated
+// judge, not in hand-written JS.
