@@ -59,9 +59,26 @@ diff_within_threshold, reload_page); G3 негативы (str/struct/u64/call)
 переворачиваются без правки харнесса; G5 evidence
 `evidence/m4-gen-wasm/<2026-12-02T*>/` (RESULT.json ×2, .wat/.wasm,
 негативы, патч, SHA256SUMS). cargo test: 1785 passed / 2 failed
-(пре-экзистинг пара). l2_regen_check: ok. Строки/linear-memory ABI —
-открыто, вне PR1 (приказ владельца). Push/merge — только после owner
-review.
+(пре-экзистинг пара). l2_regen_check: ok. Строки/linear-memory ABI — открыто, вне PR1 (приказ
+владельца). Push/merge — только после owner review.
+
+## Часть 0d. M4 PR #14340 MERGED -- gen-wasm LIVE_ON_MASTER
+
+Owner GO. Branch m4-gen-wasm от master 611cfe1f6, commit 2948063b8,
+squash-merge --admin по образцу #14336, merge-commit `d9b48e5e3`
+(subject: "gen-wasm: scalar fn bodies to .wat (Closes #14339)"),
+issue #14339 auto-closed. PR-пайплайн: 32 pass / 14 fail -- все red
+пре-экзистинговые или точный профиль #14336 (triage в
+`evidence/m4-gen-wasm/2026-12-02T14-26-53/SUMMARY.md`): test-ratchet
+"grew by 5" воспроизведён на чистом master без патча (те же 5 gen-rust
+seal-тестов; устаревший CI-baseline, известный seal drift), t27b-native
+linux/macos -- известный E0080 в cli/t27b, own-language -- только step-5
+foreign-line budget (40/file; патч +849 по дизайну, шаг 3 "Only t27"
+сам PASS). Ключевые гейты зелёные: build-and-test, L1 TRACEABILITY,
+check-linked-issue, Documented subcommands, gitleaks. `t27c gen-wasm`
+-- живой subcommand на master. Partial judge честно помечен
+(__NOT_EMITTED_COUNT=9). Строки/struct/u64/call -- по-прежнему out of
+scope, fail-closed. NEXT: typecheck contracts, затем gen-trace.
 
 ## Часть 0b. Что изменилось с прошлой версии отчёта
 
