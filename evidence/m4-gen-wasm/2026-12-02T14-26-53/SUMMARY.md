@@ -34,3 +34,24 @@ vf-diff). One extra vs that precedent: t27b-native-linux = the pre-existing
 proven on clean master). No failure caused by the gen-wasm change itself.
 Merge (if ordered): --squash --admin per the #14336 pattern, with the
 known budget red accepted.
+
+## Final CI triage (all 51 checks completed: 32 pass / 14 fail / 4 skip)
+
+Full red set = the #14336 merged-precedent profile MINUS fpga-bitstream
+(passes here) PLUS two more jobs of the pre-existing "t27b native" workflow
+(t27b-native-linux, t27b-native-macos -- same E0080 rc=101 in cli/t27b).
+
+test-ratchet "the failing set grew by 5" investigated properly: the 5
+newly-failing tests are the gen-rust seal pair
+(the_checked_in_rust_is_what_gen_rust_writes_from_the_spec x3,
+the_checked_in_crypto..., the_exit_rule_copy...). REPRODUCED ON CLEAN
+MASTER 611cfe1f6 WITHOUT THE PATCH (local cargo test --no-fail-fast:
+run_record_reader 1 failed, signed_receipt_reader 2, t27a_cli 1,
+test_report_timeout 1 = exactly the same 5). The ratchet baseline is a
+stale master log; the drift itself is the known gen-rust seal drift from
+the lineage epic. NOT caused by gen-wasm.
+
+Conclusion unchanged: zero failures caused by the gen-wasm change; every
+red check is pre-existing or the documented known profile that precedent
+PR #14336 was merged with (--admin). Merge on owner order:
+gh pr merge 14340 --squash --admin.
