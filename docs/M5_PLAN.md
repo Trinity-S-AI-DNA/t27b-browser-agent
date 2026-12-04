@@ -6,7 +6,7 @@
 6|
 7|## Status
 8|M4_GEN_WASM: COMPLETE_AND_LIVE (merged, CI verified, ledger 0d226c7)
-M5: BUILT_LOCAL_AWAITING_OWNER_DIFF_REVIEW — typecheck (m5_typecheck_events wired into typecheck_ast), decide() door (m5_decide, 8 unit tests), gen-trace (m5_gen_trace, one line per transition, fail-closed), t27c trace CLI + Icarus first consumer, evidence 2026-12-04T11-30-09. NO push, NO PR, NO merge-claim until owner diff review + GO. t27-master-check commits: bc1b33794, d18e87bc1, ab3e800fc, 8cc485733. Freeze seal: one final ceremony, live==seal 922e1f4d.
+M5: S9_DONE_PR_OPEN — S1–S8 landed, owner GO received, branch m5/events-bound-decide pushed, PR #14344 open (rebased onto d9b48e5e3, all commits carry Closes #14345). CI: 18 green (build-and-test, L1 TRACEABILITY, gitleaks, NMSE seal), 8 red: own-language budget (real, structural — M5 is hand-written Rust over the 40/80 limit; M4 precedent #14340 merged with same red), scan/untrusted-input/vf-diff/spec-guards/t27b-native-* (all pre-existing, reproduced on clean master), pr-ready (aggregate). NO merge until owner decision on the budget gate. Evidence: evidence/m5-gen-trace/2026-12-04T12-46-20/ (commit ae47493f). Freeze seal: live==seal f66a5273.
 10|
 11|## Goals
 12|1. Typecheck-контракты: `on`, `when`, `within` — новые правила проверки
