@@ -1,0 +1,63 @@
+#! /opt/homebrew/Cellar/icarus-verilog/12.0/bin/vvp
+:ivl_version "12.0 (stable)";
+:ivl_delay_selection "TYPICAL";
+:vpi_time_precision - 12;
+:vpi_module "/opt/homebrew/Cellar/icarus-verilog/12.0/lib/ivl/system.vpi";
+:vpi_module "/opt/homebrew/Cellar/icarus-verilog/12.0/lib/ivl/vhdl_sys.vpi";
+:vpi_module "/opt/homebrew/Cellar/icarus-verilog/12.0/lib/ivl/vhdl_textio.vpi";
+:vpi_module "/opt/homebrew/Cellar/icarus-verilog/12.0/lib/ivl/v2005_math.vpi";
+:vpi_module "/opt/homebrew/Cellar/icarus-verilog/12.0/lib/ivl/va_math.vpi";
+S_0x1010f5700 .scope module, "tb" "tb" 2 11;
+ .timescale -9 -12;
+P_0x1010f0730 .param/l "LOAD_DELAY" 1 2 14, +C4<00000000000000000000000001001101>;
+P_0x1010f0770 .param/l "NAV_DELAY" 1 2 15, +C4<00000000000000000000000100100100>;
+v0x1010f5d30_0 .var/i "elapsed", 31 0;
+S_0x1010f5880 .scope task, "emit_fact" "emit_fact" 2 19, 2 19 0, S_0x1010f5700;
+ .timescale -9 -12;
+v0x1010f5a00_0 .var "event_name", 127 0;
+v0x1010f5c80_0 .var/i "ms", 31 0;
+TD_tb.emit_fact ;
+    %vpi_call 2 21 "$display", "{\042event\042:\042%0s\042,\042guard_passed\042:%0s,\042action_passed\042:%0s,\042within_ms\042:%0d}", v0x1010f5a00_0, "true", "true", v0x1010f5c80_0 {0 0 0};
+    %end;
+    .scope S_0x1010f5700;
+T_1 ;
+    %delay 10000, 0;
+    %delay 77000, 0;
+    %pushi/vec4 77, 0, 32;
+    %store/vec4 v0x1010f5d30_0, 0, 32;
+    %pushi/vec4 0, 0, 32; draw_string_vec4
+    %pushi/vec4 0, 0, 32; draw_string_vec4
+    %concat/vec4; draw_string_vec4
+    %pushi/vec4 0, 0, 32; draw_string_vec4
+    %concat/vec4; draw_string_vec4
+    %pushi/vec4 1819238756, 0, 32; draw_string_vec4
+    %concat/vec4; draw_string_vec4
+    %store/vec4 v0x1010f5a00_0, 0, 128;
+    %load/vec4 v0x1010f5d30_0;
+    %store/vec4 v0x1010f5c80_0, 0, 32;
+    %fork TD_tb.emit_fact, S_0x1010f5880;
+    %join;
+    %delay 97000, 0;
+    %delay 292000, 0;
+    %pushi/vec4 292, 0, 32;
+    %store/vec4 v0x1010f5d30_0, 0, 32;
+    %pushi/vec4 0, 0, 32; draw_string_vec4
+    %pushi/vec4 28257, 0, 32; draw_string_vec4
+    %concat/vec4; draw_string_vec4
+    %pushi/vec4 1986619233, 0, 32; draw_string_vec4
+    %concat/vec4; draw_string_vec4
+    %pushi/vec4 1953066862, 0, 32; draw_string_vec4
+    %concat/vec4; draw_string_vec4
+    %store/vec4 v0x1010f5a00_0, 0, 128;
+    %load/vec4 v0x1010f5d30_0;
+    %store/vec4 v0x1010f5c80_0, 0, 32;
+    %fork TD_tb.emit_fact, S_0x1010f5880;
+    %join;
+    %vpi_call 2 39 "$finish" {0 0 0};
+    %end;
+    .thread T_1;
+# The file index is used to find the file name in the following table.
+:file_names 3;
+    "N/A";
+    "<interactive>";
+    "/Users/playra/t27b-browser-agent/services/verilog/m5_tb.v";

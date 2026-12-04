@@ -1,0 +1,2 @@
+anti_drift: baseline=9ef3164f1ddba856ee7a71fe32906d06cae6e3fccb3470be5178500177f9268e drifted=abd87b9fe0bb6595617b77f10d3a4999bafd7523c1111863eb7cd94e2df4ff19
+anti_drift: RESULT.json records drifted spec_sha256 -- trace is bound to exact spec text

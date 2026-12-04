@@ -1,0 +1,8 @@
+# M5 parity table: typecheck x input x trace-event x decide-verdict
+# run                              | typecheck | facts input      | trace events      | decide verdicts
+# evidence run (Icarus facts)      | PASS      | facts_icarus.jsonl (2 measured) | load, navigation | true, true  (EXIT=0)
+# rerun (same inputs)              | PASS      | same             | load, navigation  | true, true  -- G2 parity: TRACE.jsonl byte-identical
+# no-facts run (smoke /tmp/m5)     | PASS      | none             | load, navigation  | true, false -- missing fact fail-closed, EXIT=1
+# bad-guards spec                  | FAIL (2 errors: guard/action not declared) | -- | -- | EXIT=1 before trace
+# drifted spec (within 120->999)   | PASS      | same             | load, navigation  | true, true -- RESULT.json spec_sha256 differs (anti-drift binding)
+# within 0                         | parse-level fail ("bound after `within` must be a positive integer, got '0'") -- die at parse, not runtime silence

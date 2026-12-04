@@ -1,0 +1,21 @@
+// M5 vertical slice: typecheck contracts -> gen-trace -> decide() door.
+// First consumer: Icarus testbench (services/verilog/m5_tb.v) measures the
+// transitions and emits facts JSONL; `t27c trace` applies the door.
+//
+// load: stimulus then guard_ready() gates the click.
+// navigation: guard_ready() gates the route change, looser 500 ms bound.
+
+fn guard_ready() -> bool {
+    return true;
+}
+
+fn do_click() {
+}
+
+fn do_navigate() {
+}
+
+events m5_slice {
+    on load when guard_ready do do_click within 999
+    on navigation when guard_ready do do_navigate within 500
+}
