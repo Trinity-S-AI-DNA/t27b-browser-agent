@@ -1,0 +1,17 @@
+{
+  "all_pass": true,
+  "facts_file": "/Users/playra/t27b-browser-agent/evidence/m5-gen-trace/2026-12-04T12-46-20/facts_icarus.jsonl",
+  "spec": "/Users/playra/t27b-browser-agent/specs/browser/m5-events.t27",
+  "spec_sha256": "9ef3164f1ddba856ee7a71fe32906d06cae6e3fccb3470be5178500177f9268e",
+  "transitions": 2,
+  "verdicts": [
+    {
+      "event": "load",
+      "verdict": true
+    },
+    {
+      "event": "navigation",
+      "verdict": true
+    }
+  ]
+}

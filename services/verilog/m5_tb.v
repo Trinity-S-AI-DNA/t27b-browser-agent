@@ -18,7 +18,7 @@ module tb;
 
     task emit_fact(input [8*16-1:0] event_name, input integer ms);
         begin
-            $display("{\"event\":\"%0s\",\"guard_passed\":%0s,\"action_passed\":%0s,\"within_ms\":%0d}",
+            $display("{\"event\":\"%0s\",\"guard_passed\":%0s,\"action_passed\":%0s,\"measured_ms\":%0d}",
                      event_name, "true", "true", ms);
         end
     endtask

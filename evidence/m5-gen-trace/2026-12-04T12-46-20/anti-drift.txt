@@ -1,0 +1,6 @@
+anti-drift pair:
+  baseline spec sha256: 9ef3164f1ddba856ee7a71fe32906d06cae6e3fccb3470be5178500177f9268e
+    RESULT.json records: 9ef3164f1ddba856ee7a71fe32906d06cae6e3fccb3470be5178500177f9268e -- recorded==actual: YES
+  drifted  spec sha256: abd87b9fe0bb6595617b77f10d3a4999bafd7523c1111863eb7cd94e2df4ff19 (within 120 -> 999)
+    drifted RESULT records: abd87b9fe0bb6595617b77f10d3a4999bafd7523c1111863eb7cd94e2df4ff19 -- recorded==actual: YES
+  verdicts unchanged (both pass the door) but the two RESULT.json spec_sha256 differ -> trace output is bound to the exact spec text

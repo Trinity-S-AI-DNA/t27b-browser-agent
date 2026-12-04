@@ -1,0 +1,13 @@
+{
+  "all_pass": false,
+  "facts_file": "/Users/playra/t27b-browser-agent/evidence/m5-gen-trace/2026-12-04T12-46-20/facts_negative_run2.jsonl",
+  "spec": "/Users/playra/t27b-browser-agent/specs/browser/m5-events-negative.t27",
+  "spec_sha256": "c07abe29cb733a7cdaacbd1d384bf7f0ab45867c6cf7419d884cae5a6af2c55f",
+  "transitions": 1,
+  "verdicts": [
+    {
+      "event": "load",
+      "verdict": false
+    }
+  ]
+}

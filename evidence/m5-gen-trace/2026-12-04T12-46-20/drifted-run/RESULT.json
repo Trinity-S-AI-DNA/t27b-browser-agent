@@ -1,0 +1,17 @@
+{
+  "all_pass": true,
+  "facts_file": "facts_icarus.jsonl",
+  "spec": "m5-events.drifted.t27",
+  "spec_sha256": "abd87b9fe0bb6595617b77f10d3a4999bafd7523c1111863eb7cd94e2df4ff19",
+  "transitions": 2,
+  "verdicts": [
+    {
+      "event": "load",
+      "verdict": true
+    },
+    {
+      "event": "navigation",
+      "verdict": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+// M5 negative case: the load transition is bounded at 50 but the Icarus
+// testbench (services/verilog/m5_tb_negative.v) measures 77. The door must
+// return verdict=false and a non-zero exit -- twice, deterministically.
+
+fn guard_ready() -> bool {
+    return true;
+}
+
+fn do_click() {
+}
+
+events m5_negative {
+    on load when guard_ready do do_click within 50
+}

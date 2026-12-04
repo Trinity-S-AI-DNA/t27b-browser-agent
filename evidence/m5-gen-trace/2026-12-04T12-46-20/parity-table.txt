@@ -1,0 +1,24 @@
+# M5 parity table: typecheck x input x trace-event x decide-verdict
+# Schema since S1/S2: {"event","guard_passed","action_passed","measured_ms","bound_ms","verdict"}
+#
+# VERDICT TABLE: before S1 (within_ms semantics) vs after S1/S2 (measured/bound)
+# scenario                          | before S1 verdict     | after S1 verdict        | why it changed
+# ----------------------------------|-----------------------|-------------------------|--------------------------------
+# guard+action ok, measured 77/120  | true (77>0)           | true (77<=120)          | unchanged, now with reason
+# guard+action ok, measured 77/50   | true (77>0) -- WRONG  | false (77>50)           | THE FIX: over-bound now fails
+# guard+action ok, measured ==bound | true                  | true (inclusive bound)  | unchanged, boundary tested
+# guard+action ok, measured 0       | false                 | false                   | unchanged (no measurement)
+# facts missing entirely            | false                 | false                   | unchanged fail-closed
+# guard false                       | false                 | false                   | unchanged
+# action false                      | false                 | false                   | unchanged
+#
+# RUN MATRIX (this evidence folder)
+# run                     | typecheck | facts input               | trace events      | verdicts     | exit
+# positive (Icarus facts) | PASS      | facts_icarus.jsonl (2)    | load, navigation  | true, true   | 0
+# rerun (same inputs)     | PASS      | same                      | load, navigation  | true, true   | 0 -- TRACE.jsonl byte-identical (parity-check.txt)
+# negative run 1          | PASS      | facts_negative_run1.jsonl | load              | false        | 1 -- measured 77 > bound 50 (negative-runs.log)
+# negative run 2          | PASS      | facts_negative_run2.jsonl | load              | false        | 1 -- byte-identical to run 1
+# drifted spec (120->999) | PASS      | facts_icarus.jsonl        | load, navigation  | true, true   | 0 -- spec_sha256 differs (anti-drift.txt)
+# no facts (S1 session)   | PASS      | none                      | load, navigation  | true, false  | 1 -- missing fact fail-closed
+# bad guards (S1 session) | FAIL (2 type errors: guard/action not declared)  | --                | --           | 1 before trace
+# within 0                | parse-level fail ("bound after `within` must be a positive integer, got '0'") -- dies at parse, not runtime silence

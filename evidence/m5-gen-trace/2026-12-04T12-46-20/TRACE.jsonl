@@ -1,0 +1,2 @@
+{"event":"load","guard_passed":true,"action_passed":true,"measured_ms":77,"bound_ms":120,"verdict":true}
+{"event":"navigation","guard_passed":true,"action_passed":true,"measured_ms":292,"bound_ms":500,"verdict":true}
