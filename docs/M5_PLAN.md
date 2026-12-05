@@ -6,7 +6,7 @@
 6|
 7|## Status
 8|M4_GEN_WASM: COMPLETE_AND_LIVE (merged, CI verified, ledger 0d226c7)
-M5: S9_DONE_PR_OPEN — S1–S8 landed, owner GO received, branch m5/events-bound-decide pushed, PR #14344 open (rebased onto d9b48e5e3, all commits carry Closes #14345). CI: 18 green (build-and-test, L1 TRACEABILITY, gitleaks, NMSE seal), 8 red: own-language budget (real, structural — M5 is hand-written Rust over the 40/80 limit; M4 precedent #14340 merged with same red), scan/untrusted-input/vf-diff/spec-guards/t27b-native-* (all pre-existing, reproduced on clean master), pr-ready (aggregate). NO merge until owner decision on the budget gate. Evidence: evidence/m5-gen-trace/2026-12-04T12-46-20/ (commit ae47493f). Freeze seal: live==seal f66a5273.
+M5: PLANNED — owner GO received
 10|
 11|## Goals
 12|1. Typecheck-контракты: `on`, `when`, `within` — новые правила проверки
