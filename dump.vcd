@@ -1,0 +1,136 @@
+$date
+	Sat Dec  5 20:13:30 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module BrowserClick $end
+$var wire 1 ! clk $end
+$var wire 1 " en $end
+$var wire 1 # ready $end
+$var wire 1 $ rst_n $end
+$var parameter 32 % ALLOWED_PLACE $end
+$var parameter 32 & CLICK_TIMEOUT_MS $end
+$var parameter 32 ' FIXTURE_MARKER $end
+$var parameter 32 ( FIXTURE_TITLE $end
+$var parameter 32 ) MAX_CLICKS $end
+$var parameter 32 * NAVIGATION_TIMEOUT_MS $end
+$scope function __mul_noop $end
+$var reg 64 + a [63:0] $end
+$var reg 128 , acc [127:0] $end
+$var reg 64 - b [63:0] $end
+$var integer 32 . i [31:0] $end
+$upscope $end
+$scope function click_count_ok $end
+$var reg 32 / n [31:0] $end
+$scope begin click_count_ok_body $end
+$var reg 1 0 __t27_ret $end
+$upscope $end
+$upscope $end
+$scope function click_timeout_ok $end
+$var reg 32 1 ms [31:0] $end
+$scope begin click_timeout_ok_body $end
+$var reg 1 2 __t27_ret $end
+$upscope $end
+$upscope $end
+$scope function navigation_timeout_ok $end
+$var reg 32 3 ms [31:0] $end
+$scope begin navigation_timeout_ok_body $end
+$var reg 1 4 __t27_ret $end
+$upscope $end
+$upscope $end
+$scope function on_click $end
+$var reg 1 5 clicks_within_limit $end
+$var reg 1 6 place_matched $end
+$var reg 1 7 url_allowed $end
+$scope begin on_click_body $end
+$var reg 1 8 __t27_ret $end
+$upscope $end
+$upscope $end
+$scope begin fixture_is_named_test $end
+$var reg 1 9 t27_failed $end
+$upscope $end
+$scope begin guard_blocks_unallowed_place_test $end
+$var reg 1 : _t27_call_tmp_guard_blocks_unallowed_place_0 $end
+$var reg 1 ; _t27_call_tmp_guard_blocks_unallowed_place_1 $end
+$var reg 1 < _t27_call_tmp_guard_blocks_unallowed_place_2 $end
+$var reg 1 = t27_failed $end
+$upscope $end
+$scope begin limits_hold_test $end
+$var reg 1 > _t27_call_tmp_limits_hold_0 $end
+$var reg 1 ? _t27_call_tmp_limits_hold_1 $end
+$var reg 1 @ _t27_call_tmp_limits_hold_2 $end
+$var reg 1 A _t27_call_tmp_limits_hold_3 $end
+$var reg 1 B _t27_call_tmp_limits_hold_4 $end
+$var reg 1 C _t27_call_tmp_limits_hold_5 $end
+$var reg 1 D _t27_call_tmp_limits_hold_6 $end
+$var reg 1 E _t27_call_tmp_limits_hold_7 $end
+$var reg 1 F t27_failed $end
+$upscope $end
+$scope begin place_is_allowed_test $end
+$var reg 1 G _t27_call_tmp_place_is_allowed_0 $end
+$var reg 1 H t27_failed $end
+$upscope $end
+$scope begin predicate_requires_all_test $end
+$var reg 1 I _t27_call_tmp_predicate_requires_all_0 $end
+$var reg 1 J _t27_call_tmp_predicate_requires_all_1 $end
+$var reg 1 K _t27_call_tmp_predicate_requires_all_2 $end
+$var reg 1 L _t27_call_tmp_predicate_requires_all_3 $end
+$var reg 1 M t27_failed $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+$comment Show the parameter values. $end
+$dumpall
+b111010100110000 *
+b11 )
+b1110100011101010111001001100101 (
+b1001011001011010100111101001011 '
+b111010100110000 &
+b1110100011101000110111101101110 %
+$end
+#0
+$dumpvars
+0M
+0L
+0K
+0J
+1I
+1H
+1G
+0F
+0E
+1D
+0C
+1B
+1A
+0@
+1?
+1>
+0=
+0<
+0;
+0:
+19
+18
+07
+06
+15
+14
+b111010100110001 3
+12
+b111010100110001 1
+10
+b100 /
+bx .
+bx -
+bx ,
+bx +
+z$
+1#
+z"
+z!
+$end
