@@ -10,6 +10,7 @@
 // Chrome itself prints at launch (--remote-debugging-port=0 binds loopback).
 // This file never publishes the port and never speaks to a remote host.
 import { spawn } from 'node:child_process';
+import path from 'node:path';
 import { READ_TIMEOUT_MS } from '../../specs/browser/open-read.gen.ts';
 import {
     CLICK_TIMEOUT_MS,
@@ -81,8 +82,12 @@ class Cdp {
 }
 
 export async function launchBrowser({ chromeBin, userDataDir, log = () => {} }) {
+    // Plumbing: pick the headless flag from the binary name. The Playwright
+    // headless-shell binary is always headless; the full .app binary needs
+    // the new headless mode.
+    const headlessFlag = path.basename(chromeBin).includes('headless') ? '--headless' : '--headless=new';
     const args = [
-        '--headless=new',
+        headlessFlag,
         '--remote-debugging-port=0',
         `--user-data-dir=${userDataDir}`,
         '--no-first-run',
@@ -106,7 +111,7 @@ export async function launchBrowser({ chromeBin, userDataDir, log = () => {} }) 
     return { child, wsUrl };
 }
 
-export async function runOpenRead({ chromeBin, userDataDir, url, log = () => {}, screenshot = false }) {
+export async function runOpenRead({ chromeBin, userDataDir, url, log = () => {}, screenshot = false, viewport = null, settleMs = 0 }) {
     const { child, wsUrl } = await launchBrowser({ chromeBin, userDataDir, log });
     const cdp = new Cdp(wsUrl);
     const outcome = {};
@@ -118,6 +123,16 @@ export async function runOpenRead({ chromeBin, userDataDir, url, log = () => {},
         log({ event: 'session_attached', targetId });
 
         await cdp.send('Page.enable', {}, sessionId);
+        if (viewport) {
+            // Plumbing only: shape the capture surface to the caller's size.
+            await cdp.send('Emulation.setDeviceMetricsOverride', {
+                width: viewport.width,
+                height: viewport.height,
+                deviceScaleFactor: 0,
+                mobile: false,
+            }, sessionId);
+            log({ event: 'viewport_set', ...viewport });
+        }
 
         cdp.on('Page.loadEventFired', (msg) => {
             if (msg.sessionId === sessionId) cdp.loadResolve?.();
@@ -142,6 +157,12 @@ export async function runOpenRead({ chromeBin, userDataDir, url, log = () => {},
         outcome.title = payload.title;
         outcome.text = payload.text;
         log({ event: 'read', title: payload.title, bytes: Buffer.byteLength(payload.text, 'utf8') });
+        if (settleMs > 0) {
+            // Plumbing only: give in-flight subresources (images, fonts) a
+            // fixed grace window before proof pixels are captured.
+            await new Promise((r) => setTimeout(r, settleMs));
+            log({ event: 'settled', ms: settleMs });
+        }
           if (screenshot) {
               // Transport-level capture: the caller asked for proof pixels.
               const shot = await cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);
@@ -172,7 +193,7 @@ export async function runOpenRead({ chromeBin, userDataDir, url, log = () => {},
 // never clicks coordinates and never clicks a second element. If the
 // declared place resolves to nothing, no click happens at all
 // (elementFound: false) -- the task fails closed.
-export async function runPlaceClick({ chromeBin, userDataDir, url, log = () => {}, screenshot = false }) {
+export async function runPlaceClick({ chromeBin, userDataDir, url, log = () => {}, screenshot = false, settleMs = 0 }) {
     const { child, wsUrl } = await launchBrowser({ chromeBin, userDataDir, log });
     const cdp = new Cdp(wsUrl);
     const outcome = { place: ALLOWED_PLACE, elementFound: false, clicked: false };
@@ -227,6 +248,12 @@ export async function runPlaceClick({ chromeBin, userDataDir, url, log = () => {
         outcome.title = payload.title;
         outcome.text = payload.text;
         log({ event: 'read', title: payload.title, bytes: Buffer.byteLength(payload.text, 'utf8') });
+        if (settleMs > 0) {
+            // Plumbing only: give in-flight subresources (images, fonts) a
+            // fixed grace window before proof pixels are captured.
+            await new Promise((r) => setTimeout(r, settleMs));
+            log({ event: 'settled', ms: settleMs });
+        }
           if (screenshot) {
               // Transport-level capture: the caller asked for proof pixels.
               const shot = await cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);

@@ -1,0 +1,15 @@
+{
+  "goal": "RUN_SHOT_ONE_PAGE",
+  "url": "https://givelphuket.com/",
+  "out": "/Users/playra/givelphuket-site/web/docs/screenshots/original-design-live-1440.png",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "title": "GIVEL PHUKET — недвижимость, аренда и управление на Пхукете",
+  "navigateMs": 2449,
+  "readMs": 11,
+  "pngBytes": 1039900,
+  "chromeBin": "/Users/playra/Library/Caches/ms-playwright/chromium_headless_shell-1148/chrome-mac/headless_shell",
+  "at": "2026-12-06T01:14:07.541Z"
+}

@@ -28,21 +28,9 @@ import {
 } from '../../specs/browser/open-read.gen.ts';
 import { on_comb, within_limit } from '../../specs/browser/open-read.logic.ts';
 import { runOpenRead } from './controller.mjs';
+import { findChromeBin } from './chrome-bin.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-
-const DEFAULT_CHROME_BIN = path.join(
-    os.homedir(),
-    'Library',
-    'Caches',
-    'ms-playwright',
-    'chromium-1255',
-    'chrome-mac-arm64',
-    'Google Chrome for Testing.app',
-    'Contents',
-    'MacOS',
-    'Google Chrome for Testing',
-);
 
 const trace = [];
 function log(entry) {
@@ -79,12 +67,7 @@ function startFixture() {
 }
 
 async function main() {
-    const chromeBin = process.env.CHROME_BIN || DEFAULT_CHROME_BIN;
-    if (!fs.existsSync(chromeBin)) {
-        console.error(`CHROME_BIN not found: ${chromeBin}`);
-        console.error('Set CHROME_BIN to a Chromium/Chrome-for-Testing binary.');
-        process.exit(2);
-    }
+    const chromeBin = findChromeBin({ log });
     log({ event: 'chrome_bin', path: chromeBin });
     log({ event: 'door_loaded', not_emitted_len: __NOT_EMITTED__.length, max_content_bytes: MAX_CONTENT_BYTES });
 
