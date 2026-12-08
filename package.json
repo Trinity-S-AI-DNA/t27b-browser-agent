@@ -1,0 +1,13 @@
+{
+  "name": "t27b-browser-agent",
+  "version": "0.3.0",
+  "type": "module",
+  "private": true,
+  "description": ".t27-native browser agent: CDP controller + HTTP API server",
+  "scripts": {
+    "start": "node browser-api.mjs",
+    "m2": "node services/browser-controller/run-m2.mjs",
+    "m3": "node services/browser-controller/run-m3.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
