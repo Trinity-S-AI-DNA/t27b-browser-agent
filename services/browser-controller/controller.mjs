@@ -93,6 +93,8 @@ export async function launchBrowser({ chromeBin, userDataDir, log = () => {} }) 
         '--no-first-run',
         '--no-default-browser-check',
         '--disable-gpu',
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
         '--disable-crash-reporter',
         '--remote-allow-origins=http://127.0.0.1',
         'about:blank',
