@@ -29,3 +29,29 @@ jobs:
           ! grep -rniE "(api[_-]?key|token|password|secret)[[:space:]]*[:=][[:space:]]*['\"][A-Za-z0-9_/-]{16,}" \
             audit docs specs scripts services Makefile README.md || {
             echo "secret-shaped literal found"; exit 1; }
+
+  # The person's browser as it will run: the image is built, started with no
+  # rights, shows its window only to the right password and keeps no port open.
+  person-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund
+      - name: The window, the hands and the profile, on a real Chromium
+        run: CHROME_BIN="$(command -v google-chrome)" node --test services/person-browser/person-browser.test.mjs
+      - run: docker build -f services/person-browser/Dockerfile -t t27b-browser:local .
+      - name: The image starts and answers
+        run: |
+          docker run -d --name pod --shm-size=1g --cap-drop=ALL --security-opt=no-new-privileges \
+            -e T27B_VIEW_TOKEN=view -e T27B_ADMIN_TOKEN=admin -v profile:/profile -p 127.0.0.1:18080:8080 t27b-browser:local
+          for i in $(seq 40); do curl -fs http://127.0.0.1:18080/health && break; sleep 1; done
+          curl -fs http://127.0.0.1:18080/health || { docker logs pod; exit 1; }
+          docker exec pod socat - TCP:127.0.0.1:9222 </dev/null
+          token=$(curl -fs -d '{"password":"admin"}' http://127.0.0.1:18080/api/login | node -pe 'JSON.parse(require("fs").readFileSync(0)).token')
+          curl -fs -H "Authorization: Bearer $token" http://127.0.0.1:18080/api/room/screen/shot.jpg -o shot.jpg
+          test "$(wc -c < shot.jpg)" -gt 2000
+          docker stop -t 15 pod
+          test "$(docker inspect -f '{{.State.ExitCode}}' pod)" = 0

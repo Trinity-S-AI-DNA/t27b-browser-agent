@@ -1,0 +1,134 @@
+module PersonBrowser;
+
+// The browser of a person: one real Chromium with a profile that stays, a
+// window of our own (black, one bar) and an agent that drives the very same
+// pages. Owner, 2026-12-28: "we have our own AI browser, set it up for the
+// work of agents on .t27". This spec owns every number and every yes/no of
+// services/person-browser; the service carries bytes and decides nothing.
+//
+// What stays with the broker (999-multibots-telegraf, browser-session-gate):
+// who may open it, who holds the wheel, where an agent needs a fresh yes.
+//
+// Law of the debugging port: loopback inside the pod, never published. Who
+// reaches it reads every cookie of the person.
+
+const HOME: str = "https://t27.ai/";
+const SEARCH: str = "https://www.google.com/search?q=";
+const CDP_PORT: u32 = 9222;
+const WINDOW_PORT: u32 = 8080;
+
+// The page is laid out for the window itself, a phone included: nothing is
+// cut off and nothing is letterboxed.
+const MIN_SIDE: u32 = 280;
+const MAX_WIDTH: u32 = 1920;
+const MAX_HEIGHT: u32 = 1440;
+const MAX_SCALE: u32 = 2;
+
+// A slow viewer gets fewer frames, not a growing queue.
+const FRAME_QUALITY: u32 = 72;
+const MAX_QUEUED_BYTES: u32 = 1048576;
+
+// How often the window asks which page is in front (an agent may switch it).
+const FOLLOW_MS: u32 = 700;
+// Chromium writes the logins on a clean exit; docker kills after 15 s.
+const CLOSE_MS: u32 = 12000;
+const START_MS: u32 = 30000;
+
+const MAX_ADDRESS: u32 = 2048;
+const MAX_TEXT: u32 = 4000;
+
+// Our own machine is not the web: neither a person nor an agent opens it.
+const CLOSED_HOSTS: [8]str = ["localhost", "127.0.0.1", "[::1]", "0.0.0.0", "172.17.0.1", "172.18.0.1", "169.254.169.254", "file://*"];
+
+const REFUSED: u32 = 0;
+const AS_IS: u32 = 1;
+const ADD_HTTPS: u32 = 2;
+const AS_SEARCH: u32 = 3;
+
+// What to do with the words typed into the address.
+fn address_kind(has_scheme: bool, is_web: bool, looks_like_host: bool, is_ours: bool, length: u32) -> u32 {
+    if (length == 0) { return REFUSED; }
+    if (length > MAX_ADDRESS) { return REFUSED; }
+    if (is_ours) { return REFUSED; }
+    if (has_scheme) {
+        if (is_web) { return AS_IS; }
+        return REFUSED;
+    }
+    if (looks_like_host) { return ADD_HTTPS; }
+    return AS_SEARCH;
+}
+
+fn side(asked: u32, most: u32) -> u32 {
+    if (asked < MIN_SIDE) { return MIN_SIDE; }
+    if (asked > most) { return most; }
+    return asked;
+}
+
+fn send_frame(queued: u32) -> bool {
+    return queued <= MAX_QUEUED_BYTES;
+}
+
+// The picture is taken only while somebody looks.
+fn cast_runs(viewers: u32) -> bool {
+    return viewers > 0;
+}
+
+// A page may ask a question (confirm). With nobody at the window it is
+// answered "no": a yes is a person's.
+fn answer_alone(is_alert: bool) -> bool {
+    return is_alert;
+}
+
+fn text_fits(length: u32) -> bool {
+    return length <= MAX_TEXT;
+}
+
+test web_addresses_open {
+    assert address_kind(true, true, true, false, 20) == AS_IS;
+    assert address_kind(false, false, true, false, 6) == ADD_HTTPS;
+    assert address_kind(false, false, false, false, 12) == AS_SEARCH;
+}
+
+test other_schemes_and_our_machine_are_refused {
+    assert address_kind(true, false, false, false, 20) == REFUSED;
+    assert address_kind(true, true, true, true, 20) == REFUSED;
+    assert address_kind(false, false, true, true, 9) == REFUSED;
+}
+
+test an_empty_or_endless_address_is_refused {
+    assert address_kind(false, false, false, false, 0) == REFUSED;
+    assert address_kind(true, true, true, false, MAX_ADDRESS) == AS_IS;
+    assert address_kind(true, true, true, false, MAX_ADDRESS + 1) == REFUSED;
+}
+
+test the_page_takes_the_shape_of_the_window {
+    assert side(390, MAX_WIDTH) == 390;
+    assert side(100, MAX_WIDTH) == MIN_SIDE;
+    assert side(5000, MAX_WIDTH) == MAX_WIDTH;
+    assert side(5000, MAX_HEIGHT) == MAX_HEIGHT;
+}
+
+test a_slow_viewer_skips_frames {
+    assert send_frame(0) == true;
+    assert send_frame(MAX_QUEUED_BYTES) == true;
+    assert send_frame(MAX_QUEUED_BYTES + 1) == false;
+}
+
+test no_viewer_no_picture {
+    assert cast_runs(0) == false;
+    assert cast_runs(1) == true;
+}
+
+test a_question_with_nobody_there_is_a_no {
+    assert answer_alone(true) == true;
+    assert answer_alone(false) == false;
+}
+
+test long_text_is_refused {
+    assert text_fits(MAX_TEXT) == true;
+    assert text_fits(MAX_TEXT + 1) == false;
+}
+
+test the_profile_is_written_before_docker_kills {
+    assert CLOSE_MS < 15000;
+}
