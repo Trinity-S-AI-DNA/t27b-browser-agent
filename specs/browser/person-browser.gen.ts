@@ -16,6 +16,8 @@ export const MAX_QUEUED_BYTES = 1048576 satisfies number;
 export const FOLLOW_MS = 700 satisfies number;
 export const CLOSE_MS = 12000 satisfies number;
 export const START_MS = 30000 satisfies number;
+export const FIRST_PAGE_MS = 8000 satisfies number;
+export const STARTS = 2 satisfies number;
 export const MAX_ADDRESS = 2048 satisfies number;
 export const MAX_TEXT = 4000 satisfies number;
 export const CLOSED_HOSTS = ["localhost", "127.0.0.1", "[::1]", "0.0.0.0", "172.17.0.1", "172.18.0.1", "169.254.169.254", "file://*"] as const satisfies readonly [string, string, string, string, string, string, string, string];
@@ -28,7 +30,9 @@ export const AS_SEARCH = 3 satisfies number;
 // t27c gen-ts: fn send_frame was not emitted -- this backend lowers declarations, not bodies.
 // t27c gen-ts: fn cast_runs was not emitted -- this backend lowers declarations, not bodies.
 // t27c gen-ts: fn answer_alone was not emitted -- this backend lowers declarations, not bodies.
+// t27c gen-ts: fn start_again was not emitted -- this backend lowers declarations, not bodies.
 // t27c gen-ts: fn text_fits was not emitted -- this backend lowers declarations, not bodies.
+// t27c gen-ts: a TestBlock was not emitted -- it is checked by the compiler, not by the artifact.
 // t27c gen-ts: a TestBlock was not emitted -- it is checked by the compiler, not by the artifact.
 // t27c gen-ts: a TestBlock was not emitted -- it is checked by the compiler, not by the artifact.
 // t27c gen-ts: a TestBlock was not emitted -- it is checked by the compiler, not by the artifact.
@@ -41,7 +45,7 @@ export const AS_SEARCH = 3 satisfies number;
 
 // Declaration order, which the spec's own laws depend on.
 export const __STRUCT_ORDER__ = [] as const;
-export const __DECL_ORDER__ = ["HOME", "SEARCH", "CDP_PORT", "WINDOW_PORT", "MIN_SIDE", "MAX_WIDTH", "MAX_HEIGHT", "MAX_SCALE", "FRAME_QUALITY", "MAX_QUEUED_BYTES", "FOLLOW_MS", "CLOSE_MS", "START_MS", "MAX_ADDRESS", "MAX_TEXT", "CLOSED_HOSTS", "REFUSED", "AS_IS", "ADD_HTTPS", "AS_SEARCH"] as const;
+export const __DECL_ORDER__ = ["HOME", "SEARCH", "CDP_PORT", "WINDOW_PORT", "MIN_SIDE", "MAX_WIDTH", "MAX_HEIGHT", "MAX_SCALE", "FRAME_QUALITY", "MAX_QUEUED_BYTES", "FOLLOW_MS", "CLOSE_MS", "START_MS", "FIRST_PAGE_MS", "STARTS", "MAX_ADDRESS", "MAX_TEXT", "CLOSED_HOSTS", "REFUSED", "AS_IS", "ADD_HTTPS", "AS_SEARCH"] as const;
 
 // What this spec holds and this backend did not print. Empty is the whole
 // story most of the time; an entry here is a promise the artifact does not

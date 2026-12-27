@@ -18,6 +18,8 @@ const MAX_QUEUED_BYTES = 1048576;
 const FOLLOW_MS = 700;
 const CLOSE_MS = 12000;
 const START_MS = 30000;
+const FIRST_PAGE_MS = 8000;
+const STARTS = 2;
 const MAX_ADDRESS = 2048;
 const MAX_TEXT = 4000;
 const CLOSED_HOSTS = ["localhost", "127.0.0.1", "[::1]", "0.0.0.0", "172.17.0.1", "172.18.0.1", "169.254.169.254", "file://*"];
@@ -74,13 +76,20 @@ return (viewers > 0);
 export function answer_alone(is_alert) {
 return is_alert;
 }
+export function start_again(page_opened, starts) {
+  if (!(Number.isInteger(starts) && starts >= 0 && starts <= 4294967295)) throw new RangeError("starts out of u32");
+if (page_opened) {
+  return false;
+}
+return (starts < STARTS);
+}
 export function text_fits(length) {
   if (!(Number.isInteger(length) && length >= 0 && length <= 4294967295)) throw new RangeError("length out of u32");
 return (length <= MAX_TEXT);
 }
 
 // Declaration order, which the spec's own laws depend on.
-export const __DECL_ORDER__ = ["address_kind", "side", "send_frame", "cast_runs", "answer_alone", "text_fits"];
+export const __DECL_ORDER__ = ["address_kind", "side", "send_frame", "cast_runs", "answer_alone", "start_again", "text_fits"];
 
 // What this spec holds and this backend did not print. Empty is the whole
 // story most of the time; an entry here is a promise the artifact does not

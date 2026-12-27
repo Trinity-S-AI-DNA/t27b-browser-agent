@@ -75,8 +75,33 @@ export class Page {
     close() { this.#hear.delete('gone'); this.#ws?.close(); }
 }
 
+/** Has Chromium really opened its first page? An error page counts, nothing does not. */
+export async function firstPageOpened() {
+    const until = Date.now() + SPEC.FIRST_PAGE_MS;
+    while (Date.now() < until) {
+        try {
+            const page = await new Page((await pages())[0].id).open();
+            const at = await page.ask('location.href').finally(() => page.close());
+            if (at && at !== 'about:blank') return true;
+        } catch { /* not yet */ }
+        await new Promise((r) => setTimeout(r, 200));
+    }
+    return false;
+}
+
+/** Starts Chromium until a page has opened, as often as the spec allows. */
+export async function startChromium(how, { launch = launchChromium, opened = firstPageOpened, stop = stopChromium } = {}) {
+    for (let starts = 1; ; starts++) {
+        const child = await launch(how);
+        const page = await opened();
+        if (!RULE.start_again(page, starts)) return child;
+        console.log('[person-browser] no page opened: starting chromium again');
+        await stop(child);
+    }
+}
+
 /** Starts Chromium on the person's profile and resolves when it answers. */
-export async function startChromium({ bin, profile, headless = false }) {
+async function launchChromium({ bin, profile, headless = false }) {
     // Left by a browser that was killed; a new one would refuse the profile.
     for (const f of ['SingletonLock', 'SingletonSocket', 'SingletonCookie']) rmSync(path.join(profile, f), { force: true });
     const child = spawn(bin, [

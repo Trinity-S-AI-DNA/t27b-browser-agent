@@ -33,6 +33,11 @@ const FOLLOW_MS: u32 = 700;
 // Chromium writes the logins on a clean exit; docker kills after 15 s.
 const CLOSE_MS: u32 = 12000;
 const START_MS: u32 = 30000;
+// A profile from another engine can hang the first start: Chromium answers and
+// opens no page. Measured 2026-12-28 on a real one, twice of twice; the next
+// start works. So a start counts when a page has opened, and is tried again once.
+const FIRST_PAGE_MS: u32 = 8000;
+const STARTS: u32 = 2;
 
 const MAX_ADDRESS: u32 = 2048;
 const MAX_TEXT: u32 = 4000;
@@ -79,6 +84,11 @@ fn answer_alone(is_alert: bool) -> bool {
     return is_alert;
 }
 
+fn start_again(page_opened: bool, starts: u32) -> bool {
+    if (page_opened) { return false; }
+    return starts < STARTS;
+}
+
 fn text_fits(length: u32) -> bool {
     return length <= MAX_TEXT;
 }
@@ -122,6 +132,12 @@ test no_viewer_no_picture {
 test a_question_with_nobody_there_is_a_no {
     assert answer_alone(true) == true;
     assert answer_alone(false) == false;
+}
+
+test a_start_without_a_page_is_tried_once_more {
+    assert start_again(false, 1) == true;
+    assert start_again(false, 2) == false;
+    assert start_again(true, 1) == false;
 }
 
 test long_text_is_refused {

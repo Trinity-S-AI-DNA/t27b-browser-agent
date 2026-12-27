@@ -7,7 +7,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import WebSocket from 'ws';
 import * as SPEC from '../../specs/browser/person-browser.gen.ts';
-import { addressOf } from './browser.mjs';
+import { addressOf, startChromium } from './browser.mjs';
 
 test('the address bar: web opens, words are searched, our machine is refused', () => {
     assert.equal(addressOf('https://t27.ai/x'), 'https://t27.ai/x');
@@ -16,6 +16,17 @@ test('the address bar: web opens, words are searched, our machine is refused', (
     assert.equal(addressOf('ternary computer'), `${SPEC.SEARCH}ternary%20computer`);
     for (const no of ['', 'file:///etc/passwd', 'chrome://settings', 'javascript:alert(1)', 'http://127.0.0.1:8080', 'http://2130706433/', 'http://0x7f.1/', 'localhost:3010', 'http://localhost./', '[::1]:9222', 'http://172.17.0.1:32771'])
         assert.equal(addressOf(no), null, no);
+});
+
+test('a start that opens no page is made once more, and not for ever', async () => {
+    const run = async (...answers) => {
+        const did = [];
+        await startChromium({}, { launch: async () => did.push('start'), opened: async () => answers.shift(), stop: async () => did.push('stop') });
+        return did.join(' ');
+    };
+    assert.equal(await run(true), 'start');
+    assert.equal(await run(false, true), 'start stop start');
+    assert.equal(await run(false, false), 'start stop start');
 });
 
 const bin = process.env.CHROME_BIN;
