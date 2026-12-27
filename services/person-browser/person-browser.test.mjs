@@ -52,7 +52,7 @@ test('a press, a word, a list and a question reach the page, and pictures come b
     const v = await look();
     v.send({ t: 'size', w: 390, h: 700, dpr: 2 });
     await v.until((g) => g.frames.length, 'a picture');
-    await cdp(`document.open(); document.write('<body style="margin:0"><input id=a style="position:absolute;left:0;top:0;width:200px;height:40px"><select id=s style="position:absolute;left:0;top:60px;width:200px;height:40px"><option>one<option>two</select><button style="position:absolute;left:0;top:120px;width:200px;height:40px" onclick="setTimeout(()=>{window.said=confirm(\\'sure?\\')})">b</button>'); document.close(); 1`);
+    await cdp(`document.open(); document.write('<body style="margin:0"><input id=a style="position:absolute;left:0;top:0;width:200px;height:40px"><select id=s style="position:absolute;left:0;top:60px;width:200px;height:40px"><option>one<option>two</select><button style="position:absolute;left:0;top:120px;width:200px;height:40px" onclick="window.said=confirm(\\'sure?\\')">b</button>'); document.close(); 1`);
     assert.equal(await cdp('innerWidth'), 390);
     const press = (x, y) => { v.send({ t: 'down', x, y, b: 0, n: 1 }); v.send({ t: 'up', x, y, b: 0, n: 1 }); };
     press(50, 20);
@@ -73,9 +73,25 @@ test('a press, a word, a list and a question reach the page, and pictures come b
     v.send({ t: 'answer', yes: true });
     await v.until((g) => g.said.some((m) => m.t === 'answered'), 'the answer');
     assert.equal(await cdp('window.said'), true);
+    // A viewer who leaves with a question open leaves a no, not a stopped page.
+    const gone = await look();
+    gone.send({ t: 'size', w: 390, h: 700, dpr: 1 });
+    await gone.until((g) => g.frames.length, 'a picture for the second viewer');
+    gone.ws.close();
     v.send({ t: 'go', to: 'http://127.0.0.1:9222/json' });
     await v.until((g) => g.said.some((m) => m.t === 'refused'), 'the refusal');
     v.ws.close();
+});
+
+test('a question left open is a no, and the page lives on', live, async () => {
+    const v = await look();
+    v.send({ t: 'size', w: 390, h: 700, dpr: 1 });
+    await v.until((g) => g.frames.length, 'a picture');
+    v.send({ t: 'down', x: 50, y: 140, b: 0, n: 1 });
+    v.send({ t: 'up', x: 50, y: 140, b: 0, n: 1 });
+    await v.until((g) => g.said.some((m) => m.t === 'question'), 'the question');
+    v.ws.close();
+    assert.equal(await cdp('window.said'), false);
 });
 
 test('the window follows the page an agent opens', live, async () => {

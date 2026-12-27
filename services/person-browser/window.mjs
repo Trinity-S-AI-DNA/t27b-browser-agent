@@ -18,7 +18,7 @@ const seen = { width: SPEC.MAX_WIDTH, height: SPEC.MAX_HEIGHT };
 export const shape = () => ({ ...seen });
 
 export function openWindow(ws) {
-    let page = null, scale = 1, size = null, closed = false, moving = null, told = '';
+    let page = null, scale = 1, size = null, closed = false, moving = null, told = '', asked = false;
     const tell = (o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
     const quiet = (p) => p?.catch?.(() => {});
 
@@ -48,8 +48,9 @@ export function openWindow(ws) {
             if (page === next && RULE.send_frame(ws.bufferedAmount)) ws.send(Buffer.from(data, 'base64'));
         }).on('Page.javascriptDialogOpening', ({ type, message }) => {
             if (closed || ws.readyState !== 1) return quiet(next.send('Page.handleJavaScriptDialog', { accept: RULE.answer_alone(type === 'alert') }));
+            asked = true;
             tell({ t: 'question', kind: type, words: String(message).slice(0, 600) });
-        }).on('Page.javascriptDialogClosed', () => tell({ t: 'answered' }))
+        }).on('Page.javascriptDialogClosed', () => { asked = false; tell({ t: 'answered' }); })
             .on('gone', () => { if (page === next) page = null; });
         page = next;
         await quiet(next.send('Page.enable'));
@@ -83,8 +84,8 @@ export function openWindow(ws) {
         down: (m) => mouse('mousePressed', m, { button: BUTTON[m.b] ?? 'left', buttons: 1, clickCount: Math.min(3, whole(m.n) || 1) }),
         async up(m) {
             await mouse('mouseReleased', m, { button: BUTTON[m.b] ?? 'left', clickCount: Math.min(3, whole(m.n) || 1) });
-            const f = await page?.ask(FOCUS).catch(() => null);
-            tell({ t: 'focus', type: Boolean(f?.type), select: f?.select, at: f?.at, x: f?.x, y: f?.y });
+            // Not waited for: a page that asks a question answers nothing else.
+            page?.ask(FOCUS).then((f) => tell({ t: 'focus', type: Boolean(f?.type), select: f?.select, at: f?.at, x: f?.x, y: f?.y })).catch(() => {});
         },
         wheel: (m) => mouse('mouseWheel', m, { deltaX: Number(m.dx) || 0, deltaY: Number(m.dy) || 0 }),
         key: async (m) => {
@@ -113,8 +114,18 @@ export function openWindow(ws) {
     ws.on('message', (raw) => {
         let m;
         try { m = JSON.parse(String(raw)); } catch { return; }
+        // The answer goes past the queue: the press that raised the question waits in it.
+        if (m?.t === 'answer') return void hands.answer(m);
         if (Object.hasOwn(hands, m?.t)) turn = turn.then(() => hands[m.t](m)).catch(() => {});
     });
-    ws.on('close', () => { closed = true; clearTimeout(moving); page?.close(); page = null; });
+    ws.on('close', async () => {
+        closed = true;
+        clearTimeout(moving);
+        const last = page;
+        page = null;
+        // Nobody is left to say yes, and an open question stops the page.
+        if (asked) await quiet(last?.send('Page.handleJavaScriptDialog', { accept: RULE.answer_alone(false) }));
+        last?.close();
+    });
     void follow();
 }
