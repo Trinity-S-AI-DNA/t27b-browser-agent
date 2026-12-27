@@ -127,11 +127,20 @@ async function launchChromium({ bin, profile, headless = false }) {
     throw new Error('chromium did not start');
 }
 
+async function askToClose() {
+    const at = await (await fetch(`${CDP}/json/version`, { signal: AbortSignal.timeout(2000) })).json();
+    const ws = new WebSocket(at.webSocketDebuggerUrl);
+    await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = () => no(new Error('no answer')); });
+    ws.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+}
+
 /** Ends it so that the logins are written. */
 export async function stopChromium(child) {
     if (child.exitCode !== null) return;
     const gone = new Promise((r) => child.once('exit', r));
-    child.kill('SIGTERM');
+    // Asked, not killed: on a signal it leaves in half a second and forgets the
+    // logins of the last half minute (measured 2026-12-28).
+    await askToClose().catch(() => child.kill('SIGTERM'));
     const hard = setTimeout(() => child.kill('SIGKILL'), SPEC.CLOSE_MS);
     await gone;
     clearTimeout(hard);
