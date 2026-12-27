@@ -110,7 +110,7 @@ async function launchChromium({ bin, profile, headless = false }) {
         '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu',
         '--no-first-run', '--no-default-browser-check', '--password-store=basic',
         '--disable-backgrounding-occluded-windows', '--disable-background-timer-throttling',
-        '--force-dark-mode', '--hide-crash-restore-bubble', '--window-position=0,0',
+        '--force-dark-mode', '--hide-scrollbars', '--hide-crash-restore-bubble', '--window-position=0,0',
         `--window-size=${SPEC.MAX_WIDTH},${SPEC.MAX_HEIGHT}`,
         `--remote-debugging-port=${SPEC.CDP_PORT}`, `--user-data-dir=${profile}`,
         SPEC.HOME,
