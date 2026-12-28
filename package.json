@@ -9,5 +9,10 @@
     "m2": "node services/browser-controller/run-m2.mjs",
     "m3": "node services/browser-controller/run-m3.mjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
 }

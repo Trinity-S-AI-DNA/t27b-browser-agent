@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Browser</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#f8f8f8;font:400 14px/1.2 Outfit,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column}
+form{display:flex;align-items:center;gap:4px;height:48px;padding:0 8px;flex:none}
+button{appearance:none;display:grid;place-items:center;width:36px;height:36px;flex:none;border:0;border-radius:999px;background:none;color:#f8f8f8;font:inherit;cursor:pointer}
+button:hover{background:rgba(255,255,255,.1)}button:disabled{color:#555;background:none;cursor:default}
+button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#to{flex:1;min-width:0;height:36px;padding:0 16px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:#000;color:#a6a6a6;font:inherit;font-size:16px;outline:0;text-overflow:ellipsis}
+#to:focus{color:#f8f8f8;border-color:#f8f8f8}#to.no{border-color:#888;border-style:dashed}
+main{position:relative;flex:1;min-height:0;border-top:1px solid rgba(255,255,255,.14)}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:0}
+#keys{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px;resize:none;pointer-events:none}
+#say{position:absolute;inset:0;display:grid;place-items:center;color:#a6a6a6;pointer-events:none}#say:empty{display:none}
+.card{position:absolute;z-index:2;max-height:60%;overflow:auto;padding:6px;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:#0b0b0b}
+.card button{display:block;width:100%;height:auto;min-height:36px;padding:8px 14px;border-radius:10px;text-align:left}
+.card button.on{background:rgba(255,255,255,.12)}
+#ask{left:50%;top:50%;width:min(340px,90%);padding:18px;transform:translate(-50%,-50%)}#ask p{margin-bottom:14px;overflow-wrap:anywhere;white-space:pre-wrap}
+#ask div{display:flex;gap:8px}#ask button{border:1px solid rgba(255,255,255,.25);border-radius:999px;text-align:center}
+[hidden]{display:none!important}
+</style></head><body>
+<form id="bar" autocomplete="off">
+<button type="button" id="back" disabled aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button type="button" id="fwd" disabled aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+<input id="to" inputmode="url" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Address">
+<button type="button" id="type" hidden aria-label="Keyboard"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8"/></svg></button>
+<button type="button" id="again" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></svg></button>
+</form>
+<main><canvas id="see" tabindex="0"></canvas><textarea id="keys" autocapitalize="off" autocorrect="off" spellcheck="false" tabindex="-1" aria-label="Type into the page"></textarea>
+<div id="say"></div><div class="card" id="list" hidden></div>
+<div class="card" id="ask" hidden><p></p><div><button type="button" id="no"></button><button type="button" id="yes"></button></div></div></main>
+<script>
+const $=i=>document.getElementById(i),see=$('see'),keys=$('keys'),to=$('to'),say=$('say'),pen=see.getContext('2d');
+const q=new URLSearchParams(location.search);try{q.get('lang')&&sessionStorage.setItem('lang',q.get('lang'))}catch{}
+let lang='en';try{lang=sessionStorage.getItem('lang')||lang}catch{}
+const W=lang==='ru'?{wait:'\u041e\u0442\u043a\u0440\u044b\u0432\u0430\u044e\u2026',lost:'\u0421\u0432\u044f\u0437\u044c \u043f\u0440\u0435\u0440\u0432\u0430\u043b\u0430\u0441\u044c, \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0430\u044e\u0441\u044c\u2026',yes:'\u0414\u0430',no:'\u041d\u0435\u0442',ok:'\u041f\u043e\u043d\u044f\u0442\u043d\u043e'}:{wait:'Opening\u2026',lost:'Connection lost, reconnecting\u2026',yes:'Yes',no:'No',ok:'OK'};
+document.documentElement.lang=lang;say.textContent=W.wait;$('no').textContent=W.no;
+let ws,size={width:1,height:1},tries=0,seen=false;
+const send=o=>ws?.readyState===1&&ws.send(JSON.stringify(o));
+const report=state=>{try{parent!==window&&parent.postMessage({source:'t27-browser',state},location.origin)}catch{}};
+const fit=()=>{const r=see.getBoundingClientRect();if(r.width>1&&r.height>1)send({t:'size',w:Math.round(r.width),h:Math.round(r.height),dpr:devicePixelRatio})};
+function connect(){
+  ws=new WebSocket(location.origin.replace(/^http/,'ws')+location.pathname.replace(/\/$/,'')+'/ws?username=you&password=proxied-by-the-broker');
+  ws.binaryType='blob';
+  ws.onopen=()=>{tries=0;fit();report('connected')};
+  ws.onclose=()=>{say.textContent=seen?W.lost:W.wait;report(++tries>6?'stuck':'reconnecting');setTimeout(connect,Math.min(8000,500*2**Math.min(tries,4)))};
+  ws.onmessage=async({data})=>{
+    if(typeof data!=='string'){const b=await createImageBitmap(data).catch(()=>null);if(!b)return;
+      if(see.width!==b.width||see.height!==b.height){see.width=b.width;see.height=b.height}
+      pen.drawImage(b,0,0);b.close();seen=true;say.textContent='';return}
+    const m=JSON.parse(data);
+    if(m.t==='size')size=m;
+    if(m.t==='page'){if(document.activeElement!==to)to.value=m.url.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'');to.dataset.url=m.url;$('back').disabled=!m.back;$('fwd').disabled=!m.forward}
+    if(m.t==='refused'){to.classList.add('no');setTimeout(()=>to.classList.remove('no'),1500)}
+    if(m.t==='focus'){$('type').hidden=!m.type;if(m.type)keys.focus({preventScroll:true});m.select?.length?menu(m):$('list').hidden=true}
+    if(m.t==='question'){$('ask').querySelector('p').textContent=m.words;$('no').hidden=m.kind==='alert';$('yes').textContent=m.kind==='alert'?W.ok:W.yes;$('ask').hidden=false}
+    if(m.t==='answered')$('ask').hidden=true;
+  };
+}
+function menu(m){const l=$('list'),r=see.getBoundingClientRect();l.replaceChildren(...m.select.map((w,i)=>{const b=document.createElement('button');b.type='button';b.textContent=w;b.className=i===m.at?'on':'';b.onclick=()=>{send({t:'pick',i});l.hidden=true};return b}));
+  l.hidden=false;l.style.left=Math.max(8,Math.min(m.x*r.width/size.width,r.width-l.offsetWidth-8))+'px';l.style.top=Math.max(8,Math.min(m.y*r.height/size.height,r.height-l.offsetHeight-8))+'px'}
+const mods=e=>(e.altKey?1:0)|(e.ctrlKey||e.metaKey?2:0)|(e.shiftKey?8:0);
+const at=e=>{const r=see.getBoundingClientRect();return{x:(e.clientX-r.left)*size.width/r.width,y:(e.clientY-r.top)*size.height/r.height,mods:mods(e)}};
+// A finger that travels scrolls the page; one that does not is a press.
+let finger=null,held=false,last={at:0,n:0,x:0,y:0};
+const clicks=p=>{const near=Math.hypot(p.x-last.x,p.y-last.y)<8&&Date.now()-last.at<400;last={at:Date.now(),n:near?last.n+1:1,x:p.x,y:p.y};return last.n};
+see.onpointerdown=e=>{e.preventDefault();$('list').hidden=true;to.blur();see.setPointerCapture(e.pointerId);const p=at(e);if(e.pointerType==='touch'){finger={...p,from:p,far:false};return}
+  held=e.button===0;see.focus();send({t:'down',...p,b:e.button,n:clicks(p)})};
+let waiting=null;
+see.onpointermove=e=>{const p=at(e);if(e.pointerType==='touch'){if(!finger)return;if(Math.hypot(p.x-finger.from.x,p.y-finger.from.y)>8)finger.far=true;
+    if(finger.far)send({t:'wheel',x:finger.from.x,y:finger.from.y,dx:finger.x-p.x,dy:finger.y-p.y});finger={...p,from:finger.from,far:finger.far};return}
+  if(!waiting)requestAnimationFrame(()=>{send({t:'move',...waiting,held});waiting=null});waiting=p};
+see.onpointerup=e=>{const p=at(e);if(e.pointerType==='touch'){if(finger&&!finger.far){const n=clicks(p);send({t:'move',...p});send({t:'down',...p,b:0,n});send({t:'up',...p,b:0,n})}finger=null;return}
+  held=false;send({t:'up',...p,b:e.button,n:last.n})};
+see.onpointercancel=()=>{finger=null;held=false};see.oncontextmenu=e=>e.preventDefault();
+see.addEventListener('wheel',e=>{e.preventDefault();const k=e.deltaMode?20:1;send({t:'wheel',...at(e),dx:e.deltaX*k,dy:e.deltaY*k})},{passive:false});
+const onKey=e=>{if(e.isComposing||e.keyCode===229)return;const m=mods(e);if(e.key.length===1&&!(m&2)){if(e.currentTarget===see){e.preventDefault();send({t:'text',text:e.key})}return}
+  if((m&2)&&/^[cvx]$/i.test(e.key)&&e.key!=='x'){keys.focus({preventScroll:true});return}e.preventDefault();send({t:'key',key:e.key,code:e.code,kc:e.keyCode,mods:m})};
+see.onkeydown=onKey;keys.onkeydown=onKey;
+keys.oninput=e=>{if(e.isComposing)return;keys.value&&send({t:'text',text:keys.value});keys.value=''};
+keys.addEventListener('compositionend',()=>{keys.value&&send({t:'text',text:keys.value});keys.value=''});
+$('type').onclick=()=>keys.focus({preventScroll:true});
+to.onfocus=()=>{to.value=to.dataset.url||'';to.select()};
+$('bar').onsubmit=e=>{e.preventDefault();send({t:'go',to:to.value});to.blur()};
+$('back').onclick=()=>send({t:'step',by:-1});$('fwd').onclick=()=>send({t:'step',by:1});$('again').onclick=()=>send({t:'reload'});
+$('yes').onclick=()=>send({t:'answer',yes:true});$('no').onclick=()=>send({t:'answer',yes:false});
+new ResizeObserver(fit).observe(see);connect();
+</script></body></html>

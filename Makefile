@@ -1,9 +1,10 @@
-.PHONY: audit check-specs m2-e2e m3-click-e2e help
+.PHONY: audit check-specs m2-e2e m3-click-e2e person-browser help
 
 help:
 	@echo "audit         - verify audit artifacts exist and are valid JSON"
 	@echo "check-specs   - compile every .t27 spec under specs/"
 	@echo "m2-e2e        - run the M2 first end-to-end browser task (needs a local Chromium; set CHROME_BIN)"
+	@echo "person-browser - regenerate the rules of the person's browser and test it (CHROME_BIN)"
 	@echo "m3-click-e2e  - run the M3 guard-by-place click task (needs a local Chromium; set CHROME_BIN)"
 
 audit:
@@ -48,3 +49,8 @@ m3-devloop-e2e: check-specs
 	@t27c gen-logic specs/browser/dev-loop.t27 > specs/browser/dev-loop.logic.ts
 	@node services/browser-controller/run-m3-devloop.mjs
 
+# The person's browser: the app's window and the agents' hands on one Chromium.
+person-browser: check-specs
+	@t27c gen-ts specs/browser/person-browser.t27 > specs/browser/person-browser.gen.ts
+	@t27c gen-logic specs/browser/person-browser.t27 > specs/browser/person-browser.logic.ts
+	@node --experimental-strip-types --test services/person-browser/person-browser.test.mjs
